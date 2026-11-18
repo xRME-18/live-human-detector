@@ -172,3 +172,29 @@ reproduces the stored `fused_b` scores byte for byte on both sets (`--check`).
   rows.
 - Fixed during this run: the summary's tick count was wrong (a loop variable shadowed the decision list in
   `compare`). The counts were rebuilt from the decision files, and every call has the reference's tick count.
+
+## 2026-11-19: final test pass (TEST_PLAN.md)
+
+Clean env (`uv run --offline`), commit `31f82d4` and later. Sealed-call transcription was running alongside (2 CPU
+workers), so the machine was not idle.
+
+| plan item | test | result |
+|---|---|---|
+| 1 unit | `pytest tests` | **169 passed**, 53 s (151 before; +18 input checks, below) |
+| 2 parity | `pytest parity/test_machine.py parity/test_library.py parity/test_classifier.py parity/test_end_to_end.py` | **15 passed**, 40 s: machine 0 mismatches on 109,257 ticks; library equals the research bank; classifier artifacts, head refit (byte for byte, via `tools/train_head.train`) and stored from-audio runs; end-to-end differences all explained |
+| 2 parity | `parity/test_sound.py`, all 37 calls | see the sound parity rerun below |
+| 3 end to end | `parity/run_end_to_end.py`, 37 calls | see the section above |
+| 5 tools | `tools/build_library.py from-caches` on the 62-call research manifest | `library.npz` sha256 `0bac9fc0…8c4e`, **identical** to the shipped file; the `.json` sidecar differs only in its `file` field (the output name) |
+| 5 tools | `tools/model_card.py --check` | model card matches every model and artifact |
+| 6 bad input | `tests/test_audio.py` (18) | wrong rate, mono, both, float encoding, FLAC, 0.25 s, 0 s, empty file, non-audio bytes: each refused with the exact problem; CLI exits 2 with `error: <path>: <problem>` and no traceback, also for a missing file |
+| 7 web | `tests/test_web.py` (45, in the unit run) and `parity/test_web_live.py` (real models, 4x) | passed; live test 20 s |
+| 7 web | real server (MPS), API | valid upload (60 s μ-law clip of conf 6a0f4bf4, 280-340 s) accepted; invalid upload (16 kHz mono) refused with 400 and the message `sample rate 16000 Hz (expected 8000); 1 channel(s) (expected 2: remote party, then agent)` |
+| 7 web | browser (built-in pane), the uploaded clip at 4x | UNKNOWN → AUTOMATED at 0:02.5 (`auto:music`) → LIVE at 0:27.5 (`grant:live_speech`); 0:27.5 is call time 307.5 s, the same tick as the full-call run. 120 decisions, lag 67 ms, max 318 ms. The test upload was deleted afterwards |
+
+Input checks, changed in this pass:
+- Before, only the web server checked an upload fully. The CLI and `engine.run_file` checked only the sample rate
+  and channel count, so an empty or unreadable file failed with a libsndfile traceback.
+- Now `audio.check_file` is the one check, used by `load_call`, the CLI and the web server: a readable WAV, μ-law or
+  PCM, 8 kHz, 2 channels, at least 0.5 s.
+- All 112 calls in the three manifests (dev corpus 62, confirmation 25, sealed 25; headers only) are WAV μ-law,
+  8 kHz, 2 channels, so no call that ran before is refused.
