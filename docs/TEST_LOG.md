@@ -85,7 +85,8 @@ Research root R = /Users/xrme/Documents/Codex/2026-11-06/find-the-best-practical
 | row rule on the research's own stored inputs, 37 calls | dev | 109,257 rows agree except 844 rows the research's simulated timing rejected (all UNKNOWN there); our rule gives a state on 151 of them |
 | from audio on MPS, 22 calls / 68,100 endpoints (helper) | dev | embedding, timing numbers, probability, eligibility and speech gate all max error 0; 0 threshold crossings; 33 rows differ, all at research timing rejections |
 | from audio on CPU, 4 dev calls / 9,545 endpoints (helper) | dev | embedding max error 2.4e-4, probability max error 8.5e-6; 0 threshold crossings |
-| remaining calls on MPS + CPU near-threshold check (3,814 endpoints with stored p within 0.01 of a cut-off) | dev | running; `pytest parity/test_classifier.py` then asserts everything |
+| **all 37 calls from audio on MPS** (109,257 endpoints) | dev compute, clean `pytest parity/test_classifier.py` (9 passed) | embedding, timing numbers, probability, eligibility, speech share: max error **0**; 0 threshold crossings; row differences only the 151 research simulated-timing rejections |
+| CPU near-threshold check, all 37 calls (3,814 endpoints with stored p within 0.01 of a cut-off) | dev compute, clean pytest | embedding max error 1.3e-4, probability max error 1.0e-5, **0** votes differ |
 
 - **Research timing rejections:** the research ran a simulated worker that sometimes missed its deadline, so a row was
   dropped (UNKNOWN). Production publishes every row at endpoint + 0.5 s. So on 151 of the 109,257 rows production
