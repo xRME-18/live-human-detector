@@ -144,8 +144,9 @@ Every state difference, explained:
   - Production frames are final 0.4 s after they end, because the research frame rule looks ahead on the agent
     channel. The replay assumed 0.2 s.
   - So a music, tone, silence or first-music cue that the reference acts on at tick t is acted on at t + 0.5 s.
-  - 25 of these are LIVE held one tick longer before `revoke:music`, `revoke:tone` or `revoke:silence`.
-  - 9 are UNKNOWN one tick longer before the first `auto:music` or `auto:tone`.
+  - 33 of these are LIVE held one tick longer: 17 before `revoke:silence`, 13 before `revoke:music`, 2 before
+    `revoke:tone`, and 1 on the call's last tick (the silence revoke would have come next).
+  - 9 are UNKNOWN one tick longer before the first `auto:music` (8) or `auto:tone` (1).
 - **Research timing rejection, 2 runs on confirmation call 6a0f4bf4 (129 ticks).**
   - Production grants LIVE at 307.5 s. Music takes it back for one tick at 308.0 s, and LIVE is granted again at
     309.0 s.
