@@ -28,3 +28,6 @@ packages = ["livedetector"]
 dev = [
     "pytest==9.2.0",
 ]
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"
