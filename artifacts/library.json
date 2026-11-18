@@ -1,0 +1,22 @@
+{
+ "format": "livedetector-voice-library-v1",
+ "file": "library.npz",
+ "sha256": "0bac9fc0451735203e006187f79c65eb4f0260e62acd6384bfbdfbc70e4e8c4e",
+ "voices": 98,
+ "calls": 52,
+ "samples": 4256,
+ "embedding_dim": 192,
+ "corpus": {
+  "calls": 62,
+  "major_voices": 295,
+  "source": "window caches (62 calls)"
+ },
+ "rules": {
+  "voice_cluster_threshold": 0.65,
+  "smooth_max_run": 2,
+  "min_major_windows": 6,
+  "sample_windows": 60,
+  "group_threshold": 0.5,
+  "min_group_calls": 2
+ }
+}
