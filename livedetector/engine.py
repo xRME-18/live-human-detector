@@ -34,7 +34,7 @@ class EngineError(RuntimeError):
 class Decision:
     t: float                  # tick (call seconds)
     state: str                # LIVE / AUTOMATED / UNKNOWN
-    reason: str               # research reason string, e.g. grant:codex, auto:bank, revoke:music, hold
+    reason: str               # e.g. grant:live_speech, auto:known_recording, revoke:music, hold
     block_ms: float           # processing time of the block that completed this tick
 
     @classmethod

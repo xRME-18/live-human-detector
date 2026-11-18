@@ -26,6 +26,9 @@ from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from naming import research_reason  # noqa: E402
+
 PARITY_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PARITY_DIR.parent
 OUT_DIR = PARITY_DIR / "out"
@@ -113,7 +116,7 @@ def run_split(root: Path, split: str) -> dict:
         items = (frame_items(inputs.frames, ticks, causal, FrameBatch) + window_items(inputs, ticks, causal, Window)
                  + votes)
         results = run_batch(items, inputs.duration_s, inputs.bank_distances.shape[1])
-        produced = [(r.t, r.state, r.reason) for r in results]
+        produced = [(r.t, r.state, research_reason(r.reason)) for r in results]
         expected = reference_rows(work, split, call_id)
         mismatches = [dict(t=a[0], machine=list(a[1:]), reference=list(b[1:]))
                       for a, b in zip(produced, expected) if a != b]

@@ -103,7 +103,7 @@ def test_starts_unknown_and_holds_without_evidence():
 def test_two_live_votes_within_five_seconds_grant_live():
     results = Call(6.0).vote(3.0).vote(4.0).run()
     assert at(results, 3.5) == ("UNKNOWN", "hold")
-    assert at(results, 4.0) == ("LIVE", "grant:codex")
+    assert at(results, 4.0) == ("LIVE", "grant:live_speech")
     assert at(results, 4.5) == ("LIVE", "hold")
 
 
@@ -122,30 +122,30 @@ def test_only_live_votes_grant():
 def test_votes_before_a_reset_do_not_count():
     call = Call(8.0).vote(3.0).vote(3.5).mark("music", 4.0, 4.1).vote(4.5).vote(5.0).vote(5.5)
     results = call.run()
-    assert at(results, 3.5) == ("LIVE", "grant:codex")
+    assert at(results, 3.5) == ("LIVE", "grant:live_speech")
     assert at(results, 4.5) == ("AUTOMATED", "revoke:music")
     assert at(results, 5.0) == ("AUTOMATED", "hold")          # the 4.5 vote's audio ends before the music
-    assert at(results, 5.5) == ("LIVE", "grant:codex")
+    assert at(results, 5.5) == ("LIVE", "grant:live_speech")
 
 
 def test_vote_on_library_matched_audio_does_not_count():
     matched = Call(8.0).window(1.0, distance=IN_LIBRARY).window(1.5, distance=IN_LIBRARY)
     results = matched.vote(4.0).vote(4.5).vote(5.5).vote(6.0).run()
-    assert at(results, 3.5) == ("AUTOMATED", "auto:bank")
+    assert at(results, 3.5) == ("AUTOMATED", "auto:known_recording")
     assert at(results, 5.5) == ("AUTOMATED", "hold")          # 4.0 and 4.5 hear the matched window [1.5, 3.0]
-    assert at(results, 6.0) == ("LIVE", "grant:codex")
+    assert at(results, 6.0) == ("LIVE", "grant:live_speech")
 
 
 def test_votes_away_from_the_library_grant():
     unmatched = Call(8.0).window(1.0).window(1.5)
     results = unmatched.vote(4.0).vote(4.5).run()
-    assert at(results, 4.5) == ("LIVE", "grant:codex")
+    assert at(results, 4.5) == ("LIVE", "grant:live_speech")
 
 
 def test_no_library_voices_never_matches():
     results = Call(8.0, library_voices=0).window(1.0).window(1.5).vote(4.0).vote(4.5).run()
     assert at(results, 3.5) == ("UNKNOWN", "hold")
-    assert at(results, 4.5) == ("LIVE", "grant:codex")
+    assert at(results, 4.5) == ("LIVE", "grant:live_speech")
 
 
 # ------------------------------------------------------------------ cues
@@ -168,7 +168,7 @@ def test_library_match_revokes_live_to_automated():
     call = Call(8.0).vote(2.0).vote(2.5).window(3.0, distance=IN_LIBRARY).window(3.5, distance=IN_LIBRARY)
     results = call.run()
     assert at(results, 5.0) == ("LIVE", "hold")
-    assert at(results, 5.5) == ("AUTOMATED", "revoke:bank")
+    assert at(results, 5.5) == ("AUTOMATED", "revoke:known_recording")
 
 
 def voice_change_call(new_voice_level_db: float) -> Call:
@@ -181,7 +181,7 @@ def voice_change_call(new_voice_level_db: float) -> Call:
 
 def test_voice_change_on_two_windows_revokes_live_to_unknown():
     results = voice_change_call(-20.0).run()
-    assert at(results, 4.5) == ("LIVE", "grant:codex")
+    assert at(results, 4.5) == ("LIVE", "grant:live_speech")
     assert at(results, 5.0) == ("LIVE", "hold")               # one changed window is not enough
     assert at(results, 5.5) == ("UNKNOWN", "revoke:voice_change")
 
@@ -200,7 +200,7 @@ def test_thirty_seconds_of_silence_revokes_live_to_unknown():
 def test_live_holds_through_a_pause():
     call = Call(45.0).mark("remote", 0.0, 4.0).mark("agent", 15.0, 20.0).vote(3.0).vote(3.5)
     results = call.run()
-    assert at(results, 3.5) == ("LIVE", "grant:codex")
+    assert at(results, 3.5) == ("LIVE", "grant:live_speech")
     assert all((r.state, r.reason) == ("LIVE", "hold") for r in results if r.t > 3.5)
 
 
@@ -208,7 +208,7 @@ def test_live_holds_through_a_pause():
 def test_votes_count_only_after_they_arrive():
     results = Call(8.0).vote(3.0, arrival_s=6.0).vote(3.5, arrival_s=6.0).run()
     assert at(results, 5.5) == ("UNKNOWN", "hold")
-    assert at(results, 6.0) == ("LIVE", "grant:codex")
+    assert at(results, 6.0) == ("LIVE", "grant:live_speech")
 
 
 def test_votes_arriving_after_the_grant_span_never_grant():

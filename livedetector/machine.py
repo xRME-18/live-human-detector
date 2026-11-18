@@ -3,18 +3,20 @@
 Port of the research detector's machine in its live setup (method sound_classifier = replay fused_b: the
 revoke_acoustic cues, the classifier grant with voice-library vote blocking, no grant probe, no words).
 
-- Start UNKNOWN. Only classifier votes give LIVE ("grant:codex"): at least GRANT_VOTES unblocked LIVE votes with
+- Start UNKNOWN. Only classifier votes give LIVE ("grant:live_speech"): at least GRANT_VOTES unblocked LIVE votes with
   t_pub in (t - GRANT_SPAN_S, t] whose audio ends (t_pub - 0.5 s) at or after the latest reset.
 - A LIVE vote is blocked when its audio [t_pub - 2.5, t_pub - 0.5] overlaps a processed window the library matched.
-- Cues: music and tone frames; a library match on two agreeing windows ("bank"); a voice change on two agreeing
+- Cues: music and tone frames; a library match on two agreeing windows ("known_recording"); a voice change on two agreeing
   windows; 30 s with neither party speaking ("silence"). Every cue resets the grant evidence. While LIVE any cue
-  revokes ("revoke:<cues>"): AUTOMATED for music / tone / bank, else UNKNOWN. While not LIVE, music / tone / bank set
+  revokes ("revoke:<cues>"): AUTOMATED for music / tone / known_recording, else UNKNOWN. While not LIVE, music / tone /
+  known_recording set
   AUTOMATED ("auto:<cue>"). Otherwise the state holds ("hold"); a pause alone never drops LIVE.
 - Visibility: at tick t only items with arrival_s <= t exist. Of those, frames and windows count once they end at or
   before t - 0.2 s and votes once t_pub <= t (the research's own latency rules). `binding` counts arrived items those
   rules still hold back.
 
-Reason strings keep the research's names ("bank" is the voice-library match, "codex" the classifier).
+Reason strings name the cause: "live_speech" is the speech-sound classifier, "known_recording" a voice-library
+match. The research called these "codex" and "bank" (parity/naming.py maps between the two).
 """
 from __future__ import annotations
 
@@ -38,7 +40,7 @@ FRAMES_PER_S = round(1 / FRAME_S)
 FRAME_COUNT_TOLERANCE = 1e-6       # in frames: usable_frame_count's rounding guard
 
 PAIR_MAX_GAP_S = 1.0               # two windows agree when their starts are <= 1.0 s apart
-LIBRARY_MAX_DISTANCE = 0.5         # agreeing pair's mean distance to a library voice -> "bank"
+LIBRARY_MAX_DISTANCE = 0.5         # agreeing pair's mean distance to a library voice -> "known_recording"
 VOICE_CHANGE_DISTANCE = 0.65       # cosine distance from the tracked voice -> voice change
 QUIET_LEVEL_MARGIN_DB = 10.0       # windows this far below the tracked level skip the voice test
 LEVEL_JUMP_DB = 10.0               # a level jump keeps a window out of the tracker (not a cue in this setup)
@@ -55,9 +57,9 @@ VOTE_AUDIO_END_BEFORE_PUB_S = 0.5
 MATCH_MEMORY_S = GRANT_SPAN_S + VOTE_AUDIO_START_BEFORE_PUB_S + 1.0
 CENTROID_NORM_GUARD = 1e-12
 
-MUSIC, TONE, LIBRARY, VOICE_CHANGE, SILENCE = "music", "tone", "bank", "voice_change", "silence"
+MUSIC, TONE, LIBRARY, VOICE_CHANGE, SILENCE = "music", "tone", "known_recording", "voice_change", "silence"
 AUTOMATION_CUES = frozenset({MUSIC, TONE, LIBRARY})
-GRANT_REASON = "grant:codex"
+GRANT_REASON = "grant:live_speech"
 HOLD_REASON = "hold"
 
 Evidence = FrameBatch | Window | Vote

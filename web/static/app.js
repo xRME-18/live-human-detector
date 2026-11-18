@@ -16,11 +16,11 @@ const STATE_TEXT = {
 const CUE_TEXT = {
   music: 'music on the payer’s line (hold music)',
   tone: 'a steady tone on the payer’s line (a beep or a signalling tone)',
-  bank: 'a recorded voice the voice library knows (a recorded IVR prompt)',
+  known_recording: 'a recorded voice the voice library knows (a recorded IVR prompt)',
   voice_change: 'a different voice from the one judged live (a transfer or a recording)',
   silence: '30 seconds with neither side speaking',
 };
-const AUTOMATION_CUES = new Set(['music', 'tone', 'bank']);
+const AUTOMATION_CUES = new Set(['music', 'tone', 'known_recording']);
 
 const ui = Object.fromEntries([
   'call-list', 'calls-hint', 'calls-error', 'run', 'run-call-title', 'run-call-meta', 'run-button', 'stop-button', 'mute-button',
@@ -72,11 +72,11 @@ function capitalise(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Plain English for a detector reason string (grant:codex, auto:<cue>, revoke:<cue+cue>, reset:<cue>, hold). */
+/** Plain English for a detector reason string (grant:live_speech, auto:<cue>, revoke:<cue+cue>, reset:<cue>, hold). */
 function explainReason(reason) {
   if (reason === 'start') return 'The call has just started. The detector starts at UNKNOWN and waits for evidence.';
   if (reason === 'hold') return 'No new evidence, so the state stays as it was.';
-  if (reason === 'grant:codex') {
+  if (reason === 'grant:live_speech') {
     return 'The speech-sound classifier heard live, conversational speech twice within 5 seconds, ' +
       'and none of it matched a recorded voice in the library.';
   }

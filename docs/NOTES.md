@@ -44,3 +44,8 @@ Decisions, findings and deviations while building the production detector, newes
   on missed deadlines, so production has a vote on 151 rows where the research had none.
 - **Model card** (`artifacts/MODEL_CARD.json`): sha256 of every pretrained file and trained artifact.
   `tools/model_card.py --check` verifies it.
+- **Reason names** (user asked for better names than the research codenames):
+  - `codex` → `live_speech` (the speech-sound classifier), so a grant reads `grant:live_speech`;
+  - `bank` → `known_recording` (a voice-library match), as in `auto:known_recording` and
+    `revoke:known_recording`.
+  - `parity/naming.py` maps them back, so parity against the research stays exact (machine: still 0 mismatches).

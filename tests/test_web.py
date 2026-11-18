@@ -71,7 +71,7 @@ class FakeSession:
             if t < 1.5:
                 decisions.append(FakeDecision(t, "UNKNOWN", "hold", 1.0))
             else:
-                decisions.append(FakeDecision(t, "LIVE", "grant:codex" if t == 1.5 else "hold", 1.0))
+                decisions.append(FakeDecision(t, "LIVE", "grant:live_speech" if t == 1.5 else "hold", 1.0))
             self.next_tick += 0.5
         return decisions
 

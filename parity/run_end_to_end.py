@@ -23,6 +23,8 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "tools"))
+sys.path.insert(0, str(REPO / "parity"))
+from naming import research_reason  # noqa: E402
 OUT = REPO / "parity" / "out"
 E2E = OUT / "e2e"
 SPLIT_FOLDERS = {"dev": "wholecall_v1", "conf": "wholecall_confirm_v1"}
@@ -65,10 +67,11 @@ def compare(ours: list, reference: list) -> dict:
     for decision, (t, ref_state, ref_reason) in zip(ours, reference):
         if abs(decision.t - t) > 1e-6:
             raise ParityRunError(f"tick {decision.t} vs reference tick {t}")
-        item = dict(t=t, ours=[decision.state, decision.reason], reference=[ref_state, ref_reason])
+        ours = research_reason(decision.reason)
+        item = dict(t=t, ours=[decision.state, ours], reference=[ref_state, ref_reason])
         if decision.state != ref_state:
             state.append(item)
-        elif decision.reason != ref_reason:
+        elif ours != ref_reason:
             reason_only.append(item)
     return dict(ticks=len(ours), state_mismatches=state, reason_only_mismatches=reason_only)
 
