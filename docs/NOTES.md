@@ -36,3 +36,11 @@ Decisions, findings and deviations while building the production detector, newes
 - **Web test calls** (`calls/catalog.json`, local only): six confirmation calls, so the library never saw them. The
   set covers IVR→human (Select Health, a payer the library has no voices for), a voice bot then a rep, a transfer, a
   post-call survey, hold with music, and the known failure where music plays under a talking rep.
+- **Classifier gates** (missing from the earlier write-up):
+  - a vote is UNKNOWN unless the last 2 s holds enough non-tone sound;
+  - it can be LIVE only if Silero hears speech in at least 30% of the last 0.5 s.
+  - Both come unchanged from the research pipeline.
+- **Production publishes every classifier row at endpoint + 0.5 s.** The research's simulated worker dropped 844 rows
+  on missed deadlines, so production has a vote on 151 rows where the research had none.
+- **Model card** (`artifacts/MODEL_CARD.json`): sha256 of every pretrained file and trained artifact.
+  `tools/model_card.py --check` verifies it.

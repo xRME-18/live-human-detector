@@ -75,3 +75,32 @@ Research root R = /Users/xrme/Documents/Codex/2026-11-06/find-the-best-practical
   - min cosine 0.9999998, max distance diff 5.6e-7.
 - Unit tests: 33 passed (clean env, rerun by me), including a 15-minute bounded-memory test.
 - The other 34 calls' sound parity predates the change and is rerun in the final test pass.
+
+## 2026-11-19: speech-sound classifier (`livedetector/classifier/`)
+
+| test | env | result |
+|---|---|---|
+| `pytest tests/test_classifier.py` (35) | clean | pass (in the 106-test run) |
+| head refit on the 408 training windows (`tools/train_head.py`) | dev | reproduces `head.json` byte for byte (max error 0) |
+| row rule on the research's own stored inputs, 37 calls | dev | 109,257 rows agree except 844 rows the research's simulated timing rejected (all UNKNOWN there); our rule gives a state on 151 of them |
+| from audio on MPS, 22 calls / 68,100 endpoints (helper) | dev | embedding, timing numbers, probability, eligibility and speech gate all max error 0; 0 threshold crossings; 33 rows differ, all at research timing rejections |
+| from audio on CPU, 4 dev calls / 9,545 endpoints (helper) | dev | embedding max error 2.4e-4, probability max error 8.5e-6; 0 threshold crossings |
+| remaining calls on MPS + CPU near-threshold check (3,814 endpoints with stored p within 0.01 of a cut-off) | dev | running; `pytest parity/test_classifier.py` then asserts everything |
+
+- **Research timing rejections:** the research ran a simulated worker that sometimes missed its deadline, so a row was
+  dropped (UNKNOWN). Production publishes every row at endpoint + 0.5 s. So on 151 of the 109,257 rows production
+  has a vote where the research had none: 149 AUTOMATED and 2 LIVE.
+- **Two different Silero models:**
+  - the sound front end uses the silero-vad 6.2.3 package's ONNX;
+  - the classifier's fresh-speech gate uses the v6 export bundled in faster-whisper 1.2.1, which differs on real
+    audio by up to 0.97 in p.
+  - Both are pinned, and the gate model is fetched from the faster-whisper 1.2.1 wheel on PyPI (sha256 checked).
+- **Timing per 0.5 s block:** about 28 ms on MPS and 50 ms on CPU when alone; median 55 ms / p95 122 ms on MPS under
+  load. The research budget was 350 ms.
+
+## 2026-11-19: all unit tests
+
+| test | env | result |
+|---|---|---|
+| `pytest tests` | clean | 106 passed, 35 s |
+| `tools/model_card.py --check` | clean | model card matches every model and artifact file |
