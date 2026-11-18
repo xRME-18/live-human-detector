@@ -192,6 +192,7 @@ workers), so the machine was not idle.
 | 7 web | `tests/test_web.py` (45, in the unit run) and `parity/test_web_live.py` (real models, 4x) | passed; live test 20 s |
 | 7 web | real server (MPS), API | valid upload (60 s μ-law clip of conf 6a0f4bf4, 280-340 s) accepted; invalid upload (16 kHz mono) refused with 400 and the message `sample rate 16000 Hz (expected 8000); 1 channel(s) (expected 2: remote party, then agent)` |
 | 7 web | browser (built-in pane), the uploaded clip at 4x | UNKNOWN → AUTOMATED at 0:02.5 (`auto:music`) → LIVE at 0:27.5 (`grant:live_speech`); 0:27.5 is call time 307.5 s, the same tick as the full-call run. 120 decisions, lag 67 ms, max 318 ms. The test upload was deleted afterwards |
+| 8 fresh clone | `git clone` to a temporary folder (commit `547b39f`), `uv sync --offline` (1.8 s from the uv cache), `LHD_MODELS_DIR` = the models folder | `pytest tests`: **169 passed**; `model_card.py --check`: matches; `python -m livedetector` on conf 69fe4aed (11:53, MPS, 1 min 54 s): 1,426 decisions, **identical** to the end-to-end run |
 
 Real-time runs: load average 7-8 during both (sealed transcription on 2 CPU workers, plus the other run). On CPU a
 call needs about half a core, so one CPU core keeps up with about one call, with little headroom on a busy machine;
