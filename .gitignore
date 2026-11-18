@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+models/
+calls/
+runs/
+uploads/
+*.wav
+.DS_Store
+local/
