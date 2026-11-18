@@ -28,3 +28,11 @@ Decisions, findings and deviations while building the production detector, newes
   - Test calls on the web page are confirmation calls, which the library never saw.
 - **Pytest:** `tests/` and `parity/` both hold `test_<part>.py`, so the tests run with `--import-mode=importlib`
   (set in pyproject.toml).
+- **Engine** (`livedetector/engine.py`): models load once per process; each call gets its own sound stream, classifier
+  stream and state machine. After the block ending at t is pushed, tick t is final. `run_file` replays a WAV
+  exactly as a live stream would deliver it.
+- **Device:** `LHD_DEVICE` sets it, default `cpu`. Use `mps` on Apple silicon, which matches the research embeddings
+  bit for bit.
+- **Web test calls** (`calls/catalog.json`, local only): six confirmation calls, so the library never saw them. The
+  set covers IVR→human (Select Health, a payer the library has no voices for), a voice bot then a rep, a transfer, a
+  post-call survey, hold with music, and the known failure where music plays under a talking rep.
