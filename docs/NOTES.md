@@ -49,3 +49,16 @@ Decisions, findings and deviations while building the production detector, newes
   - `bank` → `known_recording` (a voice-library match), as in `auto:known_recording` and
     `revoke:known_recording`.
   - `parity/naming.py` maps them back, so parity against the research stays exact (machine: still 0 mismatches).
+- **Frame lag kept** (decided 2026-11-19 overnight, user away; best judgement):
+  - production frames are final 0.4 s after they end, because the research frame rule looks ahead on the agent
+    channel; the research replay assumed 0.2 s;
+  - end to end this costs about 0.3 s on the median removal time and 2-4 s of wrongly-LIVE time over 37 calls;
+  - not changed: shortening it means changing the frame rule itself, which is a new detector, not a port. It is
+    recorded as a known, measured cost.
+- **One input check** (`audio.check_file`), used by the CLI, `engine.run_file` and the web server. Before, only the
+  web server checked fully, and an empty file failed in the CLI with a libsndfile traceback.
+- **Sealed evaluation order:**
+  - the code is frozen at tag `sealed-eval-v1` before the detector touches a sealed call;
+  - the detector may run while the labels are still being made, because the readers never see detector output;
+  - its decisions are not opened until the labels are frozen (`wholecall_sealed_v1/REFERENCE_FREEZE.json`), and the
+    scorer verifies that freeze before scoring.
