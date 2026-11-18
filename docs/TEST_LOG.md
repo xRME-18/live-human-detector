@@ -187,9 +187,15 @@ workers), so the machine was not idle.
 | 5 tools | `tools/build_library.py from-caches` on the 62-call research manifest | `library.npz` sha256 `0bac9fc0…8c4e`, **identical** to the shipped file; the `.json` sidecar differs only in its `file` field (the output name) |
 | 5 tools | `tools/model_card.py --check` | model card matches every model and artifact |
 | 6 bad input | `tests/test_audio.py` (18) | wrong rate, mono, both, float encoding, FLAC, 0.25 s, 0 s, empty file, non-audio bytes: each refused with the exact problem; CLI exits 2 with `error: <path>: <problem>` and no traceback, also for a missing file |
+| 4 real time | `tools/realtime_check.py`, conf 6a15bc7f (10:39) at 1x on **MPS** | block latency p50 74 ms, p95 103 ms, max 199 ms; 0 blocks over 500 ms, no backlog; machine latency rules held back nothing (`binding` empty); 0.08 CPU-seconds per call-second; peak memory 691 MB; decisions **identical** to the offline run (1,277 ticks) |
+| 4 real time | same tool, conf 6a04afff (11:49) at 1x on **CPU**, at the same time as the MPS run | p50 260 ms, p95 341 ms, max 627 ms; 4 of 1,418 blocks over 500 ms, worst backlog 0.23 s, caught up each time; `binding` empty; 0.53 CPU-seconds per call-second; peak memory 703 MB; decisions **identical** to the offline MPS run (1,418 ticks) |
 | 7 web | `tests/test_web.py` (45, in the unit run) and `parity/test_web_live.py` (real models, 4x) | passed; live test 20 s |
 | 7 web | real server (MPS), API | valid upload (60 s μ-law clip of conf 6a0f4bf4, 280-340 s) accepted; invalid upload (16 kHz mono) refused with 400 and the message `sample rate 16000 Hz (expected 8000); 1 channel(s) (expected 2: remote party, then agent)` |
 | 7 web | browser (built-in pane), the uploaded clip at 4x | UNKNOWN → AUTOMATED at 0:02.5 (`auto:music`) → LIVE at 0:27.5 (`grant:live_speech`); 0:27.5 is call time 307.5 s, the same tick as the full-call run. 120 decisions, lag 67 ms, max 318 ms. The test upload was deleted afterwards |
+
+Real-time runs: load average 7-8 during both (sealed transcription on 2 CPU workers, plus the other run). On CPU a
+call needs about half a core, so one CPU core keeps up with about one call, with little headroom on a busy machine;
+MPS has about 5x headroom.
 
 Input checks, changed in this pass:
 - Before, only the web server checked an upload fully. The CLI and `engine.run_file` checked only the sample rate
