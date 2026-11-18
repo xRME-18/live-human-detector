@@ -8,7 +8,11 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from .config import BLOCK_SAMPLES, SAMPLE_RATE
+from .config import BLOCK_SAMPLES, SAMPLE_RATE, TICK_S
+
+WAV_CONTAINERS = frozenset({"WAV", "WAVEX"})
+WAV_ENCODINGS = {"ULAW": "μ-law", "PCM_U8": "8-bit PCM", "PCM_16": "16-bit PCM", "PCM_24": "24-bit PCM",
+                 "PCM_32": "32-bit PCM"}
 
 
 class AudioFormatError(ValueError):
@@ -43,9 +47,33 @@ def validate(info: AudioInfo) -> None:
         raise AudioFormatError("; ".join(problems))
 
 
+def check_file(path: Path) -> AudioInfo:
+    """The file's header against the accepted format: a readable WAV, μ-law or PCM, 8 kHz, 2 channels, at least one
+    tick long. AudioFormatError names every problem."""
+    try:
+        container = sf.info(str(path)).format
+        info = describe(path)
+    except sf.LibsndfileError as error:
+        raise AudioFormatError(f"not a readable audio file ({error.error_string})") from error
+    problems = []
+    try:
+        validate(info)
+    except AudioFormatError as error:
+        problems.append(str(error))
+    if container not in WAV_CONTAINERS:
+        problems.append(f"{container} file (expected WAV)")
+    if info.subtype not in WAV_ENCODINGS:
+        problems.append(f"{info.subtype} encoding (expected μ-law or PCM)")
+    if info.duration_s < TICK_S:
+        problems.append(f"{info.duration_s:.2f} s of audio (needs at least {TICK_S} s)")
+    if problems:
+        raise AudioFormatError("; ".join(problems))
+    return info
+
+
 def load_call(path: Path) -> np.ndarray:
-    """(samples, 2) float32 in [-1, 1]; column 0 = remote party, column 1 = agent."""
-    validate(describe(path))
+    """(samples, 2) float32 in [-1, 1]; column 0 = remote party, column 1 = agent. Checked with check_file first."""
+    check_file(path)
     audio, _ = sf.read(str(path), dtype="float32", always_2d=True)
     return audio
 

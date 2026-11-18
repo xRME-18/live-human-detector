@@ -10,6 +10,7 @@ import csv
 import sys
 from pathlib import Path
 
+from .audio import AudioFormatError, check_file
 from .config import DEVICE, TORCH_DEVICES
 from .engine import Detector, run_file
 
@@ -24,6 +25,14 @@ def main() -> int:
     parser.add_argument("--out", type=Path, help="write every decision (t_s, state, reason, block_ms) as CSV")
     parser.add_argument("--device", choices=TORCH_DEVICES, default=DEVICE, help=f"default {DEVICE} (LHD_DEVICE)")
     args = parser.parse_args()
+    if not args.wav.is_file():
+        print(f"error: {args.wav}: no such file", file=sys.stderr)
+        return 2
+    try:
+        check_file(args.wav)
+    except AudioFormatError as error:
+        print(f"error: {args.wav}: {error}", file=sys.stderr)
+        return 2
     decisions = run_file(Detector.load(device=args.device), args.wav)
     previous = None
     for decision in decisions:

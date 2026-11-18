@@ -53,9 +53,6 @@ MAX_UPLOAD_BYTES = 200 * 1024 * 1024
 MAX_JSON_BYTES = 64 * 1024
 MAX_TITLE_CHARS = 120
 MAX_PAYER_CHARS = 80
-WAV_CONTAINERS = frozenset({"WAV", "WAVEX"})
-WAV_ENCODINGS = {"ULAW": "μ-law", "PCM_U8": "8-bit PCM", "PCM_16": "16-bit PCM", "PCM_24": "24-bit PCM",
-                 "PCM_32": "32-bit PCM"}
 KEPT_SESSIONS = 20             # finished sessions stay pollable until this many newer ones exist
 STOP_TIMEOUT_S = 10.0          # a session thread finishes its current block, then stops
 RECEIVE_CHUNK_BYTES = 1 << 20
@@ -120,29 +117,6 @@ def library_covers(payer: str | None, library_payers: list[str]) -> bool | None:
 
 
 # ------------------------------------------------------------------ audio format and conversion
-def check_format(path: Path) -> audio.AudioInfo:
-    """The file's audio header checked against the accepted format; AudioFormatError names every problem."""
-    try:
-        container = sf.info(str(path)).format
-        info = audio.describe(path)
-    except sf.LibsndfileError as error:
-        raise audio.AudioFormatError(f"not a readable audio file ({error.error_string})") from error
-    problems = []
-    try:
-        audio.validate(info)
-    except audio.AudioFormatError as error:
-        problems.append(str(error))
-    if container not in WAV_CONTAINERS:
-        problems.append(f"{container} file (expected WAV)")
-    if info.subtype not in WAV_ENCODINGS:
-        problems.append(f"{info.subtype} encoding (expected μ-law or PCM)")
-    if info.duration_s < TICK_S:
-        problems.append(f"{info.duration_s:.2f} s of audio (needs at least {TICK_S} s)")
-    if problems:
-        raise audio.AudioFormatError("; ".join(problems))
-    return info
-
-
 def browser_wav(path: Path) -> bytes:
     """The call as a 16-bit PCM WAV, made in memory (browsers cannot play μ-law WAV)."""
     samples, sample_rate = sf.read(str(path), dtype="int16", always_2d=True)
@@ -244,7 +218,7 @@ def check_catalog_audio(calls: list[Call]) -> None:
             problems.append(f"{call.id}: audio file not found")
             continue
         try:
-            check_format(call.path)
+            audio.check_file(call.path)
         except audio.AudioFormatError as error:
             problems.append(f"{call.id}: {error}")
     if problems:
@@ -321,14 +295,14 @@ class CallStore:
         incoming = self.uploads_dir / f".incoming-{call_id}.wav"
         try:
             receive(body, length, incoming)
-            info = check_format(incoming)
+            info = audio.check_file(incoming)
         except audio.AudioFormatError as error:
             incoming.unlink(missing_ok=True)
             raise ApiError(HTTPStatus.BAD_REQUEST, str(error)) from error
         except BaseException:
             incoming.unlink(missing_ok=True)
             raise
-        call = Call(call_id, title, f"Uploaded {datetime.now():%Y-%m-%d %H:%M}, {WAV_ENCODINGS[info.subtype]}.",
+        call = Call(call_id, title, f"Uploaded {datetime.now():%Y-%m-%d %H:%M}, {audio.WAV_ENCODINGS[info.subtype]}.",
                     payer, info.duration_s, self.uploads_dir / f"{call_id}.wav", "upload")
         incoming.rename(call.path)
         meta = dict(id=call.id, title=call.title, description=call.description, payer=call.payer,
@@ -649,7 +623,7 @@ class AppHandler(BaseHTTPRequestHandler):
         call = self.server.store.get(call_id)
         self._require_audio_file(call)
         try:
-            info = check_format(call.path)
+            info = audio.check_file(call.path)
         except audio.AudioFormatError as error:
             raise ApiError(HTTPStatus.BAD_REQUEST, f"call {call.id}: {error}") from error
         session = self.server.sessions.start(call, int(speed), info.duration_s)
