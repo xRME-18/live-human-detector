@@ -104,3 +104,21 @@ Research root R = /Users/xrme/Documents/Codex/2026-11-06/find-the-best-practical
 |---|---|---|
 | `pytest tests` | clean | 106 passed, 35 s |
 | `tools/model_card.py --check` | clean | model card matches every model and artifact file |
+
+## 2026-11-19: web page (`web/`)
+
+| test | env | result |
+|---|---|---|
+| `pytest tests/test_web.py` (45, fake detector) | clean | 45 passed, 6 s |
+| `parity/test_web_live.py` (real models, 8 s synthetic call at 4x; helper) | clean | passed, 15 s |
+| real server on MPS through the API (helper) | clean | 1x: 91 ticks, median lag 91 ms, max 258 ms; 4x: 482 ticks, median 94 ms, max 334 ms; no gaps; stop freezes the count; a new session replaces the old one |
+| browser (built-in pane, 391 px wide, dark), "Voice bot, then a rep" at 4x | clean | see below |
+
+Browser run of "Voice bot, then a rep":
+- state changes UNKNOWN → AUTOMATED at 0:06.5 (`auto:music`) → LIVE at 6:58.0 (`grant:codex`), the same ticks as the
+  reference;
+- the rep starts at 6:55.7 by the reference labels;
+- lag about 60-100 ms, one spike at 684 ms at 4x;
+- the timeline uses colour plus a hatch pattern for AUTOMATED, and the reason shows in plain English.
+
+Not checked yet: Safari playback, real drag and drop, stereo audio on headphones.
