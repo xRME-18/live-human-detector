@@ -26,7 +26,7 @@ from naming import research_reason  # noqa: E402
 SETS = {
     "dev": ("wholecall_v1", "rescore_musiclive_v1/reference_dev"),
     "conf": ("wholecall_confirm_v1", "rescore_musiclive_v1/reference_confirm"),
-    "sealed": ("wholecall_sealed_v1", "wholecall_sealed_v1/reference_musiclive"),
+    "sealed": ("wholecall_sealed_v1", "wholecall_sealed_v1/reference_sealed"),
 }
 CHECK_METHOD = "fused_b"
 CHECK_SCORES = {"dev": "rescore_musiclive_v1/scores_dev", "conf": "rescore_musiclive_v1/scores_confirm"}
