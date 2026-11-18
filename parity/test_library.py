@@ -6,7 +6,7 @@
 3. For each of the 37 labelled calls, the library without that call gives the same per-window distances as the
    research bank the reference replay used (same corpus, scored call excluded), on the stored embeddings.
 
-  local/devpy -m pytest parity/test_library.py --research-root R        (writes parity/out/library.json)
+  uv run pytest parity/test_library.py --research-root R        (writes parity/out/library.json)
 """
 from __future__ import annotations
 

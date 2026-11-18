@@ -1,7 +1,7 @@
 """Parity tests compare this package with the research detector on its 37 labelled calls. They need the private
 research folder and are run explicitly:
 
-  local/devpy -m pytest parity --research-root /path/to/research-root
+  uv run pytest parity --research-root /path/to/research-root
 """
 from __future__ import annotations
 

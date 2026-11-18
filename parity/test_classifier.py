@@ -2,10 +2,10 @@
 
 Steps (the encoder pads every 2 s window to 30 s, ~20 GFLOP per endpoint; 109k endpoints take hours on a shared CPU):
 
-  local/devpy parity/test_classifier.py compute --research-root R --device mps --threads 2   # all 37 calls
-  local/devpy parity/test_classifier.py compute --research-root R --device cpu --threads 3   # first 4 dev calls
-  local/devpy parity/test_classifier.py near --research-root R --threads 3                   # 37 calls, CPU
-  local/devpy -m pytest parity/test_classifier.py --research-root R
+  uv run python parity/test_classifier.py compute --research-root R --device mps --threads 2   # all 37 calls
+  uv run python parity/test_classifier.py compute --research-root R --device cpu --threads 3   # first 4 dev calls
+  uv run python parity/test_classifier.py near --research-root R --threads 3                   # 37 calls, CPU
+  uv run pytest parity/test_classifier.py --research-root R
 
 `compute` streams each call from audio, block by block, through ClassifierStream and stores per endpoint the error
 against the research's stored stage-2 features (W/<run>/baseline_codex_original/runs/<id>/stage2/features.npz), the
@@ -232,7 +232,7 @@ def row_mismatches(run: dict, rows: list[dict], rejections: dict, thresholds: Th
 def load_run(device: str, split: str, call_id: str) -> dict:
     path = RUNS / device / split / f"{call_id}.npz"
     if not path.exists():
-        raise ParityInputError(f"{path} missing: run `local/devpy parity/test_classifier.py compute --device {device}`")
+        raise ParityInputError(f"{path} missing: run `uv run python parity/test_classifier.py compute --device {device}`")
     with np.load(path, allow_pickle=False) as data:
         return {key: data[key] for key in data.files}
 
@@ -285,7 +285,7 @@ def near_summary(root: Path, thresholds: Thresholds) -> dict:
     for split, call_id in all_calls(root):
         path = RUNS / "cpu_near" / split / f"{call_id}.npz"
         if not path.exists():
-            raise ParityInputError(f"{path} missing: run `local/devpy parity/test_classifier.py near`")
+            raise ParityInputError(f"{path} missing: run `uv run python parity/test_classifier.py near`")
         with np.load(path, allow_pickle=False) as data:
             run = {key: data[key] for key in data.files}
         totals["calls"] += 1

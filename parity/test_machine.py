@@ -8,7 +8,7 @@ live adapter: frames and windows at the research's own latency rules, votes at t
 (LIVE, AUTOMATED and UNKNOWN); only LIVE ones may grant.
 
 Replay installs frozen import hooks, one split per process, so each split runs in a subprocess of this file:
-  local/devpy parity/test_machine.py --research-root R --split dev|conf --out parity/out/machine_<split>.json
+  uv run python parity/test_machine.py --research-root R --split dev|conf --out parity/out/machine_<split>.json
 The test runs both and writes parity/out/machine.json (per call: ticks, mismatches).
 """
 from __future__ import annotations

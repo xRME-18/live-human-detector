@@ -15,7 +15,7 @@ caches were computed on (code_acoustic/run_batch.py --device mps), and compared 
 Each call writes parity/out/sound_calls/<id>.json; test_summary writes parity/out/sound.json. Calls can run in
 parallel processes: `-k <call id>` selects one.
 
-  local/devpy -m pytest parity/test_sound.py --research-root R
+  uv run pytest parity/test_sound.py --research-root R
 """
 from __future__ import annotations
 

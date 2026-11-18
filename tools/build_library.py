@@ -2,10 +2,10 @@
 
   # from per-call window caches (npz with win_start_s (s, float32) and embeddings (n, 192)), e.g. the research's
   # stored acoustic caches; --check-voice-ids also checks the per-call voices against a stored voice_id array
-  local/devpy tools/build_library.py from-caches --manifest M.json --caches DIR [--check-voice-ids] --out OUT.npz
+  uv run python tools/build_library.py from-caches --manifest M.json --caches DIR [--check-voice-ids] --out OUT.npz
 
   # from WAV files, running the sound front end as a live stream would (0.5 s blocks)
-  local/devpy tools/build_library.py from-wavs --manifest M.json --device mps --out OUT.npz [--save-windows DIR]
+  uv run python tools/build_library.py from-wavs --manifest M.json --device mps --out OUT.npz [--save-windows DIR]
 
 M.json is a list of rows {"call_id": ..., "path": <wav>} (path needed for from-wavs only); every row is used.
 The library holds only the voices heard in >= 2 calls; the corpus of all major voices is never written.

@@ -1,7 +1,7 @@
 """Refit the classifier head with the frozen recipe: StandardScaler + LogisticRegression(C=0.01, class_weight="balanced",
 max_iter=2000, random_state=0) on 788 numbers per endpoint (768 sound + 20 timing).
 
-  local/devpy tools/train_head.py --features A.npz B.npz ... --targets targets.json --out head.json
+  uv run python tools/train_head.py --features A.npz B.npz ... --targets targets.json --out head.json
 
 Each features file is one call (<call>.npz) with `embedding` (n, 768) float32 and `duplex12` (n, 20) float32; rows
 are used in file order, files in the order given. `targets.json` is a list of {"call": ..., "target": 0 | 1}, one per
