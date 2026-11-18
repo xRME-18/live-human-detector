@@ -1,0 +1,52 @@
+{
+ "pretrained": {
+  "whisper-tiny": {
+   "source": "huggingface openai/whisper-tiny @ 169d4a4341b33bc18d8881c4b69c2e104e1cc0af",
+   "licence": "MIT",
+   "use": "speech-sound classifier encoder (frozen)",
+   "files": {
+    "config.json": "ffdccec4f3211f4c63310f2b7098f309fe70f3952cedc5e4d11e43f5b2379b98",
+    "preprocessor_config.json": "9b5cd03a36fbb8a627c64d98a5b5b126ead95a77720723944487311f0110b666",
+    "model.safetensors": "7ebd0e69e78190ffe1438491fa05cc1f5c1aa3a4c4db3bc1723adbb551ea2395"
+   }
+  },
+  "ecapa-voxceleb": {
+   "source": "huggingface speechbrain/spkrec-ecapa-voxceleb @ 0f99f2d0ebe89ac095bcc5903c4dd8f72b367286",
+   "licence": "Apache-2.0",
+   "use": "voice embeddings: voice library, voice change (frozen)",
+   "files": {
+    "hyperparams.yaml": "6f78854fa04ba59e761437b76a2575d3aba5e5016de3e9b69f0c9a5077fb1a41",
+    "embedding_model.ckpt": "0575cb64845e6b9a10db9bcb74d5ac32b326b8dc90352671d345e2ee3d0126a2"
+   }
+  },
+  "silero-vad-gate": {
+   "source": "pypi faster-whisper==1.2.1 wheel, faster_whisper/assets/silero_vad_v6.onnx",
+   "licence": "MIT",
+   "use": "classifier fresh-speech gate",
+   "files": {
+    "silero_vad_v6.onnx": "4cbf549b8326f60f80f2536d9eefeb450a9abe83365a098031c89719f1be17d2"
+   }
+  }
+ },
+ "packaged": {
+  "silero-vad": {
+   "source": "pypi silero-vad==6.2.3 (bundled ONNX)",
+   "licence": "MIT",
+   "use": "sound front end speech detection, both channels"
+  }
+ },
+ "trained": {
+  "classifier_head.json": {
+   "description": "logistic regression, 788 inputs (Whisper-tiny 768 + 20 timing), C=0.01, balanced; 408 windows from 14 older calls",
+   "sha256": "1278dc0ac1b632fb06956e5e6412475e73d75099ef5a14b45a665247967233e2"
+  },
+  "classifier_thresholds.json": {
+   "description": "[AUTOMATED cut-off, LIVE cut-off] set on 6 older calibration calls",
+   "sha256": "aeb68a67fe1ade63c32211f1a267354c2720a7a70a99d117953793c156c8c910"
+  },
+  "library.npz": {
+   "description": "recurring recorded voices: 98 voices from 52 of 62 corpus calls (ECAPA samples, no call ids)",
+   "sha256": "0bac9fc0451735203e006187f79c65eb4f0260e62acd6384bfbdfbc70e4e8c4e"
+  }
+ }
+}

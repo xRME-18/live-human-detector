@@ -15,6 +15,7 @@ dependencies = [
     "onnxruntime==1.31.1",
     "silero-vad==6.2.3",
     "huggingface-hub>=0.30",
+    "safetensors==0.8.0",
 ]
 
 [build-system]
