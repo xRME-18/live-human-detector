@@ -67,11 +67,11 @@ def compare(ours: list, reference: list) -> dict:
     for decision, (t, ref_state, ref_reason) in zip(ours, reference):
         if abs(decision.t - t) > 1e-6:
             raise ParityRunError(f"tick {decision.t} vs reference tick {t}")
-        ours = research_reason(decision.reason)
-        item = dict(t=t, ours=[decision.state, ours], reference=[ref_state, ref_reason])
+        our_reason = research_reason(decision.reason)
+        item = dict(t=t, ours=[decision.state, our_reason], reference=[ref_state, ref_reason])
         if decision.state != ref_state:
             state.append(item)
-        elif ours != ref_reason:
+        elif our_reason != ref_reason:
             reason_only.append(item)
     return dict(ticks=len(ours), state_mismatches=state, reason_only_mismatches=reason_only)
 

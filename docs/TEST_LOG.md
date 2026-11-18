@@ -123,3 +123,51 @@ Browser run of "Voice bot, then a rep":
 - the timeline uses colour plus a hatch pattern for AUTOMATED, and the reason shows in plain English.
 
 Not checked yet: Safari playback, real drag and drop, stereo audio on headphones.
+
+## 2026-11-19: end to end from audio, all 37 labelled calls (MPS)
+
+`parity/run_end_to_end.py --device mps --workers 3`, clean env, every call streamed through `engine.run_file` in
+0.5 s blocks. Dev calls use a library rebuilt without the call (as the reference did); confirmation calls use the
+shipped library. Compared with the no-probe reference decisions (`R/work/reference_noprobe_20261119`). The machine
+was busy (sealed-call transcription running alongside, load 12-17).
+
+| | |
+|---|---|
+| calls / ticks | 37 / 109,257 |
+| ticks with a different state | 171 (0.16%), in 44 runs on 19 calls |
+| ticks with the same state, different reason | 548 (cue named one tick apart, e.g. `auto:tone` vs `auto:music`) |
+| block time | p95 ≤ 288 ms on every call; 6 calls had one block of 2.2-5.6 s (busy machine; see the real-time test) |
+| `pytest parity/test_end_to_end.py` | 2 passed: every differing tick is in one of the two classes below |
+
+Every state difference, explained:
+- **Frame lag, 42 runs of 1 tick.**
+  - Production frames are final 0.4 s after they end, because the research frame rule looks ahead on the agent
+    channel. The replay assumed 0.2 s.
+  - So a music, tone, silence or first-music cue that the reference acts on at tick t is acted on at t + 0.5 s.
+  - 25 of these are LIVE held one tick longer before `revoke:music`, `revoke:tone` or `revoke:silence`.
+  - 9 are UNKNOWN one tick longer before the first `auto:music` or `auto:tone`.
+- **Research timing rejection, 2 runs on confirmation call 6a0f4bf4 (129 ticks).**
+  - Production grants LIVE at 307.5 s. Music takes it back for one tick at 308.0 s, and LIVE is granted again at
+    309.0 s.
+  - The reference stays AUTOMATED until 373.0 s, because the research's simulated worker dropped the LIVE votes at
+    307.0-309.5 s for missing its deadline (`deadline_miss:audio12`, `missing:audio12`).
+  - The reference labels have the rep speaking from 306.19 s. Production picks up in 1.3 s; the reference took 66.8 s.
+  - These rejections are the 2 LIVE rows among the 151 listed in the classifier parity section.
+
+Research scorer (`parity/score_research.py`, the unchanged `code_eval/score.py`, music-live references). The wrapper
+reproduces the stored `fused_b` scores byte for byte on both sets (`--check`).
+
+| set | decisions | armed | removal median / worst s | ≤1 / ≤2 / ≤5 s | wrongly LIVE s (episodes) | human speech LIVE | pick-up median / worst s | drops (live s lost) |
+|---|---|---|---|---|---|---|---|---|
+| dev (12) | reference | 11/11 | 2.10 / 3.30 | 1 / 4 / 11 | 21.5 (10) | 0.94 | 3.12 / 51.11 | 23 (193.5) |
+| dev (12) | **production** | 11/11 | 2.30 / 3.30 | 1 / 2 / 11 | 23.5 (10) | 0.94 | 3.12 / 51.11 | 23 (192.5) |
+| conf (25) | reference | 21/21 | 2.10 / 4.50 | 1 / 5 / 21 | 56.5 (25) | 0.95 | 2.19 / 66.81 | 50 (2136.0) |
+| conf (25) | **production** | 21/21 | 2.40 / 4.50 | 0 / 3 / 21 | 60.5 (25) | 0.96 | 2.15 / 36.05 | 51 (2130.5) |
+
+- The frame lag costs about 0.3 s on the median removal and 2-4 s of wrongly-LIVE time. It is the real causal cost
+  of the frame rule. The research numbers were slightly optimistic there.
+- The pick-up worst case improves on confirmation, from 66.8 s to 36.1 s (call 6a0f4bf4, above).
+- Stored in `R/work/data_store/store.sqlite`, run `e2e_production_20261119`: 109,257 decisions and the four score
+  rows.
+- Fixed during this run: the summary's tick count was wrong (a loop variable shadowed the decision list in
+  `compare`). The counts were rebuilt from the decision files, and every call has the reference's tick count.
