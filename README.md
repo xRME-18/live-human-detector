@@ -124,9 +124,8 @@ The only call audio included is the six demo calls in `demo/`; labels and transc
 
 ## Results
 
-- **Tests** (`docs/TEST_RESULTS.md`): this code makes the same decisions as the research detector on its 37 labelled
-  calls, apart from 0.16% of decisions, each explained. It keeps up in real time, and a fresh clone with freshly
-  downloaded models gives the same decisions.
+- **Tests** (`docs/TEST_RESULTS.md`): 177 unit tests pass, it keeps up in real time on GPU and CPU, the library
+  and classifier rebuild byte for byte, and a fresh clone with freshly downloaded models gives the same decisions.
 - **Sealed evaluation** (`docs/SEALED_EVAL.md`): one run on 25 calls nothing had touched (11 h), with the code
   frozen at tag `sealed-eval-v1`:
   - removal of LIVE at a hold, transfer or survey: 31 of 31 within 5 s, median 2.3 s;

@@ -8,8 +8,8 @@ rule, no threshold, and no decision was made on them before this run.
 - **Code:** tag `sealed-eval-v1` (commit `0e35760`), frozen after the tests in `TEST_RESULTS.md`.
   `artifacts/MODEL_CARD.json` has sha256 `364d23a3…`.
 - **Setup:** MPS, the shipped library (98 voices), every call streamed through `engine.run_file` in 0.5 s blocks.
-- **Calls:** the 25 reserve calls of the research split, 11.1 hours, US payers. They overlap the library's payers
-  (BCBS, UHC, Aetna, Humana, Tricare) and include some it does not know (CareFirst, Clover, Centerwell, Prime).
+- **Calls:** the 25 calls held back when the calls were first split, 11.1 hours, US payers. They overlap the library's
+  payers (BCBS, UHC, Aetna, Humana, Tricare) and include some it does not know (CareFirst, Clover, Centerwell, Prime).
 - **Once only:** the detector ran a single time, before the labels existed. Its decisions stayed unopened until the
   labels were finished and frozen: a sha256 of every label file was recorded, and the scorer checked those hashes
   before scoring.
@@ -30,7 +30,7 @@ Three labelling decisions were taken before scoring:
 
 ## Results
 
-Scored with the research scorer, unchanged.
+Scored with the same scorer as every other result in these docs.
 
 | set | removal: within 5 s (median / worst) | wrongly LIVE | human speech LIVE | pick-up median / worst | recorded audio LIVE | drops (live s lost) |
 |---|---|---|---|---|---|---|

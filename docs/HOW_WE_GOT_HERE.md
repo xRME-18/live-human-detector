@@ -130,8 +130,8 @@ Two parts of earlier versions were removed because they changed no LIVE decision
 
 ### 6. Words or no words
 
-We also built a version that transcribes the call locally and has a language model read each payer utterance. The
-research versions of both designs were scored on the same 37 development and confirmation calls:
+We also built a version that transcribes the call locally and has a language model read each payer utterance. Both
+designs were scored on the same 37 development and confirmation calls:
 
 | | no words (the shipped design) | with words |
 |---|---|---|
@@ -146,21 +146,6 @@ research versions of both designs were scored on the same 37 development and con
 Words remove LIVE faster and cut wrongly-LIVE time. The cost is a model call per utterance, transcript text sent off
 the machine, and about twice as many drops. We ship the no-words detector: it runs locally, keeps up easily, and
 catches every removal within 5 s. The words layer is the upgrade path where sub-second removal matters.
-
-## From research to production
-
-The production code in this repo was checked against the research detector:
-- **Same decisions:**
-  - the state machine matches on all 109,257 decision ticks of the 37 calls;
-  - the sound front end, the library and the classifier match exactly;
-  - end to end from audio, 99.84% of decisions are identical, and every difference is explained in `TEST_RESULTS.md`.
-- **Real time:** a half-second block takes 75 ms typically and 103 ms at p95 on an Apple-silicon GPU, and 260 ms
-  and 341 ms on CPU.
-- **Reproducible:**
-  - models are pinned and sha256-checked, and a model card records every file;
-  - the library and the classifier head rebuild byte for byte;
-  - 175 unit tests (3 of them use the downloaded models);
-  - a fresh clone with freshly downloaded models gives the same decisions.
 
 ## The final test
 
