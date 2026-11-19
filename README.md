@@ -14,6 +14,8 @@ model. On an Apple-silicon Mac a half-second step takes about 30–100 ms.
  6:58.0  LIVE       grant:live_speech
 ```
 
+How the design was reached, and the evidence for each part: `docs/HOW_WE_GOT_HERE.md`.
+
 ## Quick start
 
 ```bash
@@ -94,7 +96,7 @@ uses arrived at or before t.
 | `web/` | the local web page (see `web/README.md`) |
 | `tests/` | unit tests, no private data: `uv run pytest tests` |
 | `parity/` | equivalence with the research detector on its 37 labelled calls (needs the private research folder): `uv run pytest parity --research-root R`, `parity/run_end_to_end.py` |
-| `docs/` | `TEST_LOG.md` (every acceptance run), `NOTES.md` (decisions), `TEST_PLAN.md` |
+| `docs/` | `HOW_WE_GOT_HERE.md` (how the design was reached), `SEALED_EVAL.md` (final test), `TEST_LOG.md` (every acceptance run), `NOTES.md` (decisions), `TEST_PLAN.md` |
 
 Call audio, labels and transcripts are not in this repository. The web page starts with uploads only from
 `web/catalog.example.json`. To list local test calls, copy it to `calls/catalog.json` (git-ignored) and add them
