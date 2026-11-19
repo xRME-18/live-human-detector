@@ -22,10 +22,12 @@ How the design was reached, and the evidence for each part: `docs/HOW_WE_GOT_HER
 uv sync                                            # Python 3.13, pinned versions (uv.lock)
 uv run python tools/fetch_models.py                # ~236 MB, pinned revisions, sha256-checked
 uv run python -m livedetector call.wav             # state changes; --out decisions.csv for every tick
-LHD_DEVICE=mps uv run python web/server.py --catalog web/catalog.example.json   # web page, uploads only
+LHD_DEVICE=mps uv run python web/server.py --catalog demo/catalog.json         # web page: http://127.0.0.1:8770/
 ```
 
-No call audio is included. Use your own recording in the input format below.
+Six real demo calls are included in `demo/calls/` (about 90 MB), so the web page has something to play straight
+away; you can also upload your own there. None of the six was used to build the voice library or train the
+classifier. The CLI takes any of them too, for example `uv run python -m livedetector demo/calls/transfer.wav`.
 
 `LHD_DEVICE` is `cpu` (default) or `mps` (Apple silicon). Both give the same decisions on the test calls.
 
@@ -34,7 +36,7 @@ What runs with what:
 | | needs |
 |---|---|
 | `uv run pytest tests` | nothing; 3 of the tests also use the downloaded models |
-| the CLI, the web page, `tools/realtime_check.py`, `tools/build_library.py from-wavs` | the models (`tools/fetch_models.py`) and your own call audio |
+| the CLI, the web page, `tools/realtime_check.py`, `tools/build_library.py from-wavs` | the models (`tools/fetch_models.py`); the demo calls or your own |
 | `tools/build_library.py from-caches`, `tools/train_head.py` | saved voice-window caches or per-window feature files from earlier runs, which are not included |
 
 ## Input
@@ -112,12 +114,13 @@ uses arrived at or before t.
 | `artifacts/` | `classifier_head.json`, `classifier_thresholds.json`, `library.npz` (+ `.json`), `MODEL_CARD.json` (sha256 of every model and artifact; `tools/model_card.py --check`) |
 | `tools/` | `fetch_models.py`, `build_library.py`, `train_head.py`, `model_card.py`, `realtime_check.py` |
 | `web/` | the local web page (see `web/README.md`) |
+| `demo/` | six demo calls (`calls/`) and the catalog that lists them for the web page |
 | `tests/` | unit tests, no private data: `uv run pytest tests` |
 | `docs/` | `HOW_WE_GOT_HERE.md` (how the design was reached), `TEST_RESULTS.md` (what was tested before the freeze), `SEALED_EVAL.md` (the final test) |
 
-Call audio, labels and transcripts are not in this repository. The web page starts with uploads only from
-`web/catalog.example.json`. To list local test calls, copy it to `calls/catalog.json` (git-ignored) and add them
-there (see `web/README.md`).
+The only call audio included is the six demo calls in `demo/`; labels and transcripts are not included.
+`demo/catalog.json` lists them for the web page. To list other calls, write a catalog like it (see `web/README.md`);
+`web/catalog.example.json` starts the page with uploads only.
 
 ## Results
 

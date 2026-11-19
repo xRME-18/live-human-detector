@@ -229,6 +229,23 @@ def test_server_refuses_a_missing_catalog_with_a_message(tmp_path, capsys):
     assert "not found" in error and "web/catalog.example.json" in error and "Traceback" not in error
 
 
+def test_demo_catalog_lists_six_readable_calls():
+    """demo/catalog.json (in git, with its audio) loads, and every demo call's WAV is present and accepted."""
+    calls, payers = server.load_catalog(Path(server.__file__).resolve().parents[1] / "demo" / "catalog.json")
+    assert len(calls) == 6 and payers == LIBRARY_PAYERS
+    server.check_catalog_audio(calls)
+
+
+def test_catalog_paths_are_relative_to_the_catalog(tmp_path, calls_dir):
+    catalog = json.loads((calls_dir / "catalog.json").read_text())
+    for row in catalog["calls"]:
+        row["path"] = Path(row["path"]).name                   # e.g. "short.wav", next to the catalog
+    (calls_dir / "relative.json").write_text(json.dumps(catalog))
+    calls, _ = server.load_catalog(calls_dir / "relative.json")
+    assert [c.path for c in calls] == [(calls_dir / "short.wav").resolve(), (calls_dir / "long.wav").resolve()]
+    server.check_catalog_audio(calls)
+
+
 def test_catalog_problems_are_explicit(tmp_path, calls_dir):
     with pytest.raises(server.CatalogError, match="not found"):
         server.load_catalog(tmp_path / "missing.json")

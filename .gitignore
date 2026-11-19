@@ -2,9 +2,10 @@
 __pycache__/
 *.pyc
 models/
-calls/
+/calls/
 runs/
 uploads/
 *.wav
+!demo/calls/*.wav
 .DS_Store
 local/

@@ -1,0 +1,61 @@
+{
+ "note": "Six real calls to try the web page with. None of them was used to build the voice library or train the classifier. Paths are relative to this file.",
+ "library_payers": [
+  "BCBS (BlueCard, Anthem)",
+  "UnitedHealthcare",
+  "Aetna",
+  "Humana",
+  "Tricare",
+  "Navitas"
+ ],
+ "calls": [
+  {
+   "id": "ivr-then-human",
+   "title": "IVR, then a human picks up",
+   "description": "Clean IVR menu followed by a live rep. Payer not in the voice library.",
+   "payer": "Select Health",
+   "duration_s": 709.009,
+   "path": "calls/ivr-then-human.wav"
+  },
+  {
+   "id": "voice-bot-then-rep",
+   "title": "Voice bot, then a rep",
+   "description": "A conversational voice assistant answers first, then a live rep joins.",
+   "payer": "Humana",
+   "duration_s": 638.895,
+   "path": "calls/voice-bot-then-rep.wav"
+  },
+  {
+   "id": "transfer",
+   "title": "Transfer",
+   "description": "A rep transfers the call into automated audio, then another human answers.",
+   "payer": "Humana",
+   "duration_s": 713.058,
+   "path": "calls/transfer.wav"
+  },
+  {
+   "id": "post-call-survey",
+   "title": "Post-call survey",
+   "description": "The rep hands off to an automated survey at the end.",
+   "payer": "Aetna",
+   "duration_s": 737.279,
+   "path": "calls/post-call-survey.wav"
+  },
+  {
+   "id": "hold-with-music",
+   "title": "Hold with music",
+   "description": "The rep puts the call on hold with music, then returns.",
+   "payer": "BCBS",
+   "duration_s": 1146.597,
+   "path": "calls/hold-with-music.wav"
+  },
+  {
+   "id": "music-under-talking-rep",
+   "title": "Known failure: music under a talking rep",
+   "description": "Short music clips play under a live rep; the detector is known to struggle here.",
+   "payer": "Humana",
+   "duration_s": 1677.951,
+   "path": "calls/music-under-talking-rep.wav"
+  }
+ ]
+}

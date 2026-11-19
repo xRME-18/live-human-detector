@@ -1,5 +1,5 @@
 {
- "note": "No test calls: the page starts with uploads only. To list your own local test calls, copy this file to calls/catalog.json (git-ignored) and add one object per call under calls: id, title, description, payer, duration_s and the absolute path of an 8 kHz, 2-channel WAV.",
+ "note": "No test calls: the page starts with uploads only. To list your own local test calls, copy this file and add one object per call under calls: id, title, description, payer, duration_s and the path of an 8 kHz, 2-channel WAV (absolute, or relative to the catalog file). demo/catalog.json is a full example.",
  "library_payers": [
   "BCBS (BlueCard, Anthem)",
   "UnitedHealthcare",

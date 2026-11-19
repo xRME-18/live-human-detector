@@ -204,8 +204,8 @@ def catalog_call(row: object, index: int, catalog_path: Path) -> Call:
         if not isinstance(row.get(name), kind) or isinstance(row.get(name), bool):
             raise CatalogError(f"{catalog_path}: call {index} has no valid {name!r}")
     audio_path = Path(row["path"])
-    if not audio_path.is_absolute():
-        raise CatalogError(f"{catalog_path}: call {row['id']} path must be absolute")
+    if not audio_path.is_absolute():                  # relative paths are read from the catalog's own folder
+        audio_path = (catalog_path.parent / audio_path).resolve()
     if UPLOAD_ID.fullmatch(row["id"]):
         raise CatalogError(f"{catalog_path}: call id {row['id']} looks like an upload id")
     return Call(row["id"], row["title"], row["description"], row["payer"], float(row["duration_s"]), audio_path,
