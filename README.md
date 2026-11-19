@@ -20,7 +20,7 @@ model. On an Apple-silicon Mac a half-second step takes about 30–100 ms.
 uv sync                                            # Python 3.13, pinned versions (uv.lock)
 uv run python tools/fetch_models.py                # ~236 MB, pinned revisions, sha256-checked
 uv run python -m livedetector call.wav             # state changes; --out decisions.csv for every tick
-LHD_DEVICE=mps uv run python web/server.py         # the web page: http://127.0.0.1:8770/
+LHD_DEVICE=mps uv run python web/server.py --catalog web/catalog.example.json   # web page, uploads only
 ```
 
 `LHD_DEVICE` is `cpu` (default) or `mps` (Apple silicon). MPS reproduces the research embeddings bit for bit. CPU
@@ -96,8 +96,9 @@ uses arrived at or before t.
 | `parity/` | equivalence with the research detector on its 37 labelled calls (needs the private research folder): `uv run pytest parity --research-root R`, `parity/run_end_to_end.py` |
 | `docs/` | `TEST_LOG.md` (every acceptance run), `NOTES.md` (decisions), `TEST_PLAN.md` |
 
-Call audio, labels and transcripts are not in this repository. `calls/catalog.json` (local, git-ignored) points the
-web page at local test calls.
+Call audio, labels and transcripts are not in this repository. The web page starts with uploads only from
+`web/catalog.example.json`. To list local test calls, copy it to `calls/catalog.json` (git-ignored) and add them
+there (see `web/README.md`).
 
 ## Results
 

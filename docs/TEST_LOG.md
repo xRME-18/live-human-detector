@@ -8,7 +8,7 @@ Environments:
 - **dev**: `local/devpy` (research venvs, same Python 3.13.16 / numpy 2.5.4 / torch 2.15.0), used before the clean
   environment existed.
 
-Research root R = /Users/xrme/Documents/Codex/2026-11-06/find-the-best-practical-way-to-2 (private, not in git).
+Research root R = the private research folder (not in git; passed to the parity tests as `--research-root`).
 
 ## 2026-11-19: parity reference (built outside the repo)
 
@@ -116,7 +116,7 @@ Research root R = /Users/xrme/Documents/Codex/2026-11-06/find-the-best-practical
 | browser (built-in pane, 391 px wide, dark), "Voice bot, then a rep" at 4x | clean | see below |
 
 Browser run of "Voice bot, then a rep":
-- state changes UNKNOWN → AUTOMATED at 0:06.5 (`auto:music`) → LIVE at 6:58.0 (`grant:codex`), the same ticks as the
+- state changes UNKNOWN → AUTOMATED at 0:06.5 (`auto:music`) → LIVE at 6:58.0 (`grant:live_speech`, then named `grant:codex`), the same ticks as the
   reference;
 - the rep starts at 6:55.7 by the reference labels;
 - lag about 60-100 ms, one spike at 684 ms at 4x;

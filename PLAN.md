@@ -29,7 +29,7 @@ Contracts: `livedetector/evidence.py` (FrameBatch, Window, Vote; every item stam
 
 ## Parity (the acceptance test)
 
-Research root R = /Users/xrme/Documents/Codex/2026-11-06/find-the-best-practical-way-to-2 (private, not in git).
+Research root R = the private research folder (not in git; passed to the parity tests as `--research-root`).
 Parity tests live in `parity/` and take `--research-root`; unit tests in `tests/` need no private data.
 
 1. Machine: fed the research replay's stored inputs (frames, windows, library distances, catalog-off classifier

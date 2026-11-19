@@ -215,6 +215,14 @@ def test_library_covers_names_and_aliases(payer, covered):
     assert server.library_covers(payer, LIBRARY_PAYERS) is covered
 
 
+def test_example_catalog_starts_with_uploads_only():
+    """web/catalog.example.json (in git) loads with no test calls and the payers the shipped library covers."""
+    calls, payers = server.load_catalog(Path(server.__file__).resolve().parent / "catalog.example.json")
+    assert calls == []
+    assert payers == LIBRARY_PAYERS
+    server.check_catalog_audio(calls)
+
+
 def test_catalog_problems_are_explicit(tmp_path, calls_dir):
     with pytest.raises(server.CatalogError, match="not found"):
         server.load_catalog(tmp_path / "missing.json")

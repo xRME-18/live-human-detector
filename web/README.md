@@ -4,13 +4,14 @@ A local page to try the detector: it plays a call as if it were live and shows, 
 other end is LIVE, AUTOMATED or UNKNOWN, with the reason.
 
 ```sh
-LHD_DEVICE=mps uv run --offline python web/server.py          # then open http://127.0.0.1:8770/
+LHD_DEVICE=mps uv run python web/server.py --catalog web/catalog.example.json   # then open http://127.0.0.1:8770/
 ```
 
 - `--port` (default 8770). The server binds 127.0.0.1 only and answers only pages served from it.
-- `--catalog` (default `calls/catalog.json`): the local test calls (id, title, description, payer, duration_s and an
-  absolute audio path) and `library_payers`. The file and the audio stay out of git; the server refuses to start if
-  the catalog is missing or a test call's audio is unreadable.
+- `--catalog` (default `calls/catalog.json`): the local test calls (id, title, description, payer, duration_s and
+  an absolute audio path) and `library_payers`. `web/catalog.example.json` (in git) has no test calls, so the page
+  starts with uploads only; copy it to `calls/catalog.json` to add your own. Local catalogs and their audio stay
+  out of git. The server refuses to start if the catalog is missing or a test call's audio is unreadable.
 - `--uploads-dir` (default `uploads/`, git-ignored): where uploaded calls are kept; they are listed again after a
   restart.
 - Loading the detector takes about 13 s. Use `LHD_DEVICE=cpu` on a machine without Apple silicon.

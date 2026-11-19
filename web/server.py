@@ -175,7 +175,8 @@ CATALOG_CALL_FIELDS = {"id": str, "title": str, "description": str, "payer": str
 def load_catalog(path: Path) -> tuple[list[Call], list[str]]:
     """The local test calls and the payers the voice library covers, from calls/catalog.json."""
     if not path.is_file():
-        raise CatalogError(f"test-call catalog {path} not found (pass --catalog with the local catalog file)")
+        raise CatalogError(f"test-call catalog {path} not found (pass --catalog with the local catalog file, or "
+                           f"--catalog web/catalog.example.json to start with uploads only)")
     try:
         data = json.loads(path.read_text())
     except json.JSONDecodeError as error:
