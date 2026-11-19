@@ -107,12 +107,21 @@ See `docs/TEST_LOG.md`. In short:
   - The sound front end and library match exactly.
   - The classifier matches with max error 0 on MPS.
   - The end-to-end differences are listed and explained in the test log.
-- **Sealed evaluation:** results of the one-time run on 25 never-used calls are in `docs/SEALED_EVAL.md`.
+- **Sealed evaluation** (`docs/SEALED_EVAL.md`): one run on 25 calls nothing had touched (11 h), with the code
+  frozen at tag `sealed-eval-v1`:
+  - removal of LIVE at a hold, transfer or survey: 31 of 31 within 5 s, median 2.3 s;
+  - human speech shown LIVE: 93.9%;
+  - pick-up median 2.8 s;
+  - wrongly LIVE: 382 s, of which 302 s are one call where a conversational voice assistant was taken for a person.
+    The other 24 calls look like the confirmation set (95.2% human speech LIVE, 80 s wrongly LIVE).
 
 ## Limits
 
 - **New payers:** the library is empty for them. The classifier is somewhat weaker on a payer it never heard; in
   research, AUC fell from 0.990 to 0.968.
-- **Conversational voice bots** sound human, so the classifier can vote LIVE on them.
+- **Conversational voice bots** sound human, so the classifier can vote LIVE on them. In the sealed calls, one
+  speech-recognition assistant was taken for a person for 7.5 minutes.
+- **Long silences:** a rep who goes quiet for 30 s during a lookup drops LIVE to UNKNOWN. This is the main cause of
+  lost live time.
 - **A rep talking over music** counts as LIVE, but the music rule can take LIVE away.
 - **Labels are silver:** they come from transcript-assisted reader agents, not human listening.

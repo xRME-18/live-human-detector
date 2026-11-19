@@ -205,3 +205,9 @@ Input checks, changed in this pass:
   PCM, 8 kHz, 2 channels, at least 0.5 s.
 - All 112 calls in the three manifests (dev corpus 62, confirmation 25, sealed 25; headers only) are WAV μ-law,
   8 kHz, 2 channels, so no call that ran before is refused.
+
+## 2026-11-19: sealed evaluation
+
+One run of tag `sealed-eval-v1` on the 25 sealed reserve calls; results and method in `docs/SEALED_EVAL.md`
+(per-call numbers in the research folder, `work/sealed_eval_20261119/RESULTS.md`). Removal 31/31 within 5 s (median
+2.3 s); human speech LIVE 0.939; wrongly LIVE 382 s, 302 s of it on one voice-assistant call.
