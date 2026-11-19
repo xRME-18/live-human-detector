@@ -8,5 +8,3 @@ uploads/
 *.wav
 .DS_Store
 local/
-parity/out/
-.claude/
