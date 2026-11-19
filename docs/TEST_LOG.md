@@ -182,7 +182,7 @@ workers), so the machine was not idle.
 |---|---|---|
 | 1 unit | `pytest tests` | **169 passed**, 53 s (151 before; +18 input checks, below) |
 | 2 parity | `pytest parity/test_machine.py parity/test_library.py parity/test_classifier.py parity/test_end_to_end.py` | **15 passed**, 40 s: machine 0 mismatches on 109,257 ticks; library equals the research bank; classifier artifacts, head refit (byte for byte, via `tools/train_head.train`) and stored from-audio runs; end-to-end differences all explained |
-| 2 parity | `parity/test_sound.py`, all 37 calls | see the sound parity rerun below |
+| 2 parity | `parity/test_sound.py`, all 37 calls (2 shards, after the sealed run, so the commit is the tagged one) | **38 passed**, 7 min 46 s: 546,369 frames, raw measures and all five masks 0 mismatches, level error 0; 27,382 windows matched, the same 4 extra windows as before (all explained by the live rule), min cosine 0.99999976, library distance diff ≤ 6.7e-7; released buffers peak 0.41 MB. This closes the rerun promised in the memory-bound section |
 | 3 end to end | `parity/run_end_to_end.py`, 37 calls | see the section above |
 | 5 tools | `tools/build_library.py from-caches` on the 62-call research manifest | `library.npz` sha256 `0bac9fc0…8c4e`, **identical** to the shipped file; the `.json` sidecar differs only in its `file` field (the output name) |
 | 5 tools | `tools/model_card.py --check` | model card matches every model and artifact |
