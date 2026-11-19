@@ -50,5 +50,5 @@ JSON API (errors are `{"error": message}` with a 4xx or 5xx status):
 | GET | `/api/sessions/<id>?since=<n>` | status, lag and the decisions from index n on; a summary once ended |
 | POST | `/api/sessions/<id>/stop` | stop the session |
 
-Tests: `tests/test_web.py` covers the API with a fake detector (seconds, no models);
-`parity/test_web_live.py` starts the real server and runs a synthetic call at 4x (about 30 s).
+Tests: `tests/test_web.py` covers the API with a fake detector (seconds, no models). The page was also run with the
+real models: the server played a synthetic call at 4x with a decision for every tick.

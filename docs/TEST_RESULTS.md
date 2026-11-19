@@ -6,9 +6,9 @@ What was tested before the detector was frozen, and the result of each test. The
 Two kinds of test:
 - **Unit tests** (`tests/`) need nothing private: `uv run pytest tests`. Three of them also need the downloaded
   models and are skipped without them.
-- **Parity tests** (`parity/`) check that this code makes the same decisions as the research detector it was built
-  from, on the 37 development and confirmation calls. They need the private research data, passed as
-  `--research-root`.
+- **Comparison with the research detector:** separate scripts fed this code the research detector's stored inputs
+  for the 37 development and confirmation calls and compared every decision. They need the private research data, so
+  they are not included; their results are below.
 
 ## Summary
 

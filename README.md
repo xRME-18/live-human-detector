@@ -35,7 +35,7 @@ What runs with what:
 |---|---|
 | `uv run pytest tests` | nothing; 3 of the tests also use the downloaded models |
 | the CLI, the web page, `tools/realtime_check.py`, `tools/build_library.py from-wavs` | the models (`tools/fetch_models.py`) and your own call audio |
-| `parity/`, `tools/build_library.py from-caches`, `tools/train_head.py` | the private research data or its feature files, which are not included |
+| `tools/build_library.py from-caches`, `tools/train_head.py` | saved voice-window caches or per-window feature files from earlier runs, which are not included |
 
 ## Input
 
@@ -113,7 +113,6 @@ uses arrived at or before t.
 | `tools/` | `fetch_models.py`, `build_library.py`, `train_head.py`, `model_card.py`, `realtime_check.py` |
 | `web/` | the local web page (see `web/README.md`) |
 | `tests/` | unit tests, no private data: `uv run pytest tests` |
-| `parity/` | equivalence with the research detector on its 37 labelled calls (needs the private research data): `uv run pytest parity --research-root R`, `parity/run_end_to_end.py` |
 | `docs/` | `HOW_WE_GOT_HERE.md` (how the design was reached), `TEST_RESULTS.md` (what was tested before the freeze), `SEALED_EVAL.md` (the final test) |
 
 Call audio, labels and transcripts are not in this repository. The web page starts with uploads only from

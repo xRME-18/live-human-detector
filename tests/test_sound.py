@@ -294,7 +294,7 @@ def test_offline_music_needs_three_seconds():
 
 # ---------------------------------------------------------------- streaming rules vs a batch oracle
 def batch_oracle(raw: dict) -> dict[str, np.ndarray]:
-    """The research batch evidence (detector/causal.py frame_evidence), written out independently."""
+    """The same frame evidence computed over the whole call at once, written out independently of the streaming code."""
     from numpy.lib.stride_tricks import sliding_window_view
     import warnings
 
