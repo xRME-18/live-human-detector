@@ -8,7 +8,7 @@ any slow block delays the ones after it, as it would live. Reports:
 - CPU time per second of call and peak memory;
 - with --compare, whether the decisions equal those in a CSV from an offline run (t_s,state,reason).
 
-  uv run python tools/realtime_check.py call.wav --device mps --out local/final/realtime_<call>.json \
+  uv run python tools/realtime_check.py call.wav --device mps --out runs/realtime_<call>.json \
       [--compare decisions.csv] [--speed 1.0]
 """
 from __future__ import annotations

@@ -1,9 +1,7 @@
 """Causal per-frame evidence: remote / agent speech, redaction, the music rule and the tone rule.
 
-Frame by frame, the same quantities as the research detector's batch evidence (wholecall_confirm_v1/detector/
-causal.py frame_evidence). Every value at frame i uses frames <= i, except agent speech, whose short-run filter
-settles frame i once frames i+1 and i+2 exist; frames are therefore released two behind the newest raw frame (all of
-them at the end of the call), as the research live front end releases them.
+Every value at frame i uses frames <= i, except agent speech, whose short-run filter settles frame i once frames i+1
+and i+2 exist; frames are therefore released two behind the newest raw frame (all of them at the end of the call).
 """
 from __future__ import annotations
 

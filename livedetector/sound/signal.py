@@ -1,7 +1,6 @@
 """Per-frame signal measures of 8 kHz call audio: level, redaction beep, Silero frame averaging and DTMF.
 
-Frame i covers samples [i * 800, (i + 1) * 800), i.e. [0.1 i, 0.1 i + 0.1) s. Ported unchanged from the research
-front end (wholecall_v1/code_acoustic/frames.py); numerics and thresholds are identical.
+Frame i covers samples [i * 800, (i + 1) * 800), i.e. [0.1 i, 0.1 i + 0.1) s.
 """
 from __future__ import annotations
 

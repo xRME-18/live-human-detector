@@ -1,10 +1,10 @@
 """Which 1.5 s remote-channel windows get a voice embedding, decided causally.
 
 A window starting at frame s (every 0.5 s) is embedded when >= 60 % of its 15 frames are Silero speech and no
-redaction beep or steady tone lies in frames s-1 .. s+15. The tone information is the research front end's offline
-tone mask (code_acoustic/regions.py remote_events: verified tone events that are not notes, remote DTMF, with
-non-standard lines and DTMF dropped near music) computed on the frames received so far, 0 .. s+15 (0 .. 29 at the
-call start, where the centred 3 s music context needs 30 frames), as the research live front end decides it.
+redaction beep or steady tone lies in frames s-1 .. s+15. The tone information is a whole-prefix tone mask
+(`prefix_tone_mask`: verified tone events that are not notes, remote DTMF, with non-standard lines and DTMF dropped
+near music) computed on the frames received so far, 0 .. s+15 (0 .. 29 at the call start, where the centred 3 s
+music context needs 30 frames).
 """
 from __future__ import annotations
 

@@ -1,10 +1,10 @@
 """The sound front end of one call: 0.5 s blocks in, arrival-stamped FrameBatch and Window evidence out.
 
-Release rule (the research live front end, detector_demo/live/evidence_live.py): frame evidence is released two
-frames behind the newest raw frame (agent-speech look-ahead), all of it at the end of the call; a window is decided
-once the frames up to one past its end exist and released once the released frame evidence covers its last frame.
-Everything released by a push or by finish() carries that call's `arrival_s`: the caller's clock (the audio time
-the block was delivered at, plus any compute delay it chooses to count).
+Release rule: frame evidence is released two frames behind the newest raw frame (agent-speech look-ahead), all of
+it at the end of the call; a window is decided once the frames up to one past its end exist and released once the
+released frame evidence covers its last frame. Everything released by a push or by finish() carries that call's
+`arrival_s`: the caller's clock (the audio time the block was delivered at, plus any compute delay it chooses to
+count).
 """
 from __future__ import annotations
 

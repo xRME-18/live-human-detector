@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 from .audio import AudioFormatError, check_file
-from .config import DEVICE, TORCH_DEVICES
+from .config import DEVICE, TORCH_DEVICES, missing_models_message
 from .engine import Detector, run_file
 
 
@@ -32,6 +32,10 @@ def main() -> int:
         check_file(args.wav)
     except AudioFormatError as error:
         print(f"error: {args.wav}: {error}", file=sys.stderr)
+        return 2
+    problem = missing_models_message()
+    if problem:
+        print(f"error: {problem}", file=sys.stderr)
         return 2
     decisions = run_file(Detector.load(device=args.device), args.wav)
     previous = None

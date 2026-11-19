@@ -1,9 +1,7 @@
 """The 768 sound numbers: Whisper-tiny encoder (original OpenAI weights, frozen) over the last 2 s of the remote channel.
 
-Port of research outputs/vap-fusion/extract_audio.py `encode` as lifted by outputs/encoder-adaptation/pipeline.py
-`embedding_code` (head removed) and loaded by outputs/fresh-original-transfer/pipeline.py `runtime`: 8 kHz -> 16 kHz
-(resample_poly 2/1) -> WhisperFeatureExtractor (pads to 30 s) -> encoder -> last_hidden_state[0, :100] (the 2 s of
-real audio) -> mean and std over those 100 frames.
+Steps: 8 kHz -> 16 kHz (resample_poly 2/1) -> WhisperFeatureExtractor (pads to 30 s) -> encoder only (no decoder)
+-> last_hidden_state[0, :100] (the 2 s of real audio) -> mean and std over those 100 frames.
 """
 from __future__ import annotations
 

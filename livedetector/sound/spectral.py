@@ -1,7 +1,7 @@
 """Per-frame spectral measures of the remote channel, used by the music and tone rules.
 
 STFT: 512-point Hann window (64 ms), 400-sample hop (50 ms), centred so that STFT frames 2i and 2i+1 fall inside
-0.1 s frame i. Ported unchanged from the research front end (code_acoustic/spectral.py).
+0.1 s frame i.
 """
 from __future__ import annotations
 

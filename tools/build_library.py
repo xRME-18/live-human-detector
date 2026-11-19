@@ -1,7 +1,7 @@
 """Build the recorded-voice library (artifacts/library.npz + a .json sidecar) from a set of calls.
 
-  # from per-call window caches (npz with win_start_s (s, float32) and embeddings (n, 192)), e.g. the research's
-  # stored acoustic caches; --check-voice-ids also checks the per-call voices against a stored voice_id array
+  # from per-call window caches (npz with win_start_s (s, float32) and embeddings (n, 192), as --save-windows
+  # writes them); --check-voice-ids also checks the per-call voices against a stored voice_id array
   uv run python tools/build_library.py from-caches --manifest M.json --caches DIR [--check-voice-ids] --out OUT.npz
 
   # from WAV files, running the sound front end as a live stream would (0.5 s blocks)

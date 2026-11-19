@@ -2,7 +2,7 @@
 
 The detector answers one question every half second: is a person on the other end of the line? This note explains
 how we arrived at the design in this repo: what we measured, what we compared, and why each part is there. The final
-test is in `SEALED_EVAL.md`, and every acceptance run is in `TEST_LOG.md`.
+test is in `SEALED_EVAL.md`, and what was tested before it is in `TEST_RESULTS.md`.
 
 ## The problem
 
@@ -28,21 +28,23 @@ split by call, so no call is in two sets:
 | set | calls | used for |
 |---|---|---|
 | training calls | 50 | training the classifier (14 calls, 408 windows) and setting its thresholds (6), comparing encoders (12 test calls), building the voice library. Never used to score the detector |
-| development | 12 | developing the rules and thresholds |
+| development | 12 | developing the rules and thresholds; also in the voice library's pool, but each is scored with a library built without it |
 | confirmation | 25 | confirming each design choice |
 | sealed | 25 | one final test, untouched until then |
 
 **Labels.** Every payer utterance is labelled live, recorded, unsure or noise, and every hand-off has its exact time.
-Two independent readers label each call with hindsight, from a local transcript. A third reader settles any hand-off
-they disagree on. On the confirmation set they agreed on 99.8% of utterances. A rep talking over background music
-counts as live.
+Two independent language-model readers label each call with hindsight, from a local transcript. A third settles any
+hand-off they disagree on. On the confirmation set they agreed on 99.8% of utterances. These are silver labels: no
+human listened to the calls. A rep talking over background music counts as live.
 
-**Scores.** One scorer for every comparison:
-- **removal:** after a hold, transfer or survey, how soon LIVE goes away;
-- **wrongly LIVE:** seconds shown LIVE during recorded audio, music or tones;
-- **human speech LIVE:** the share of human speech shown as LIVE;
-- **pick-up:** how soon LIVE appears after a human starts talking;
-- **drops:** LIVE lost in the middle of a conversation.
+**Scores.** One scorer for every comparison, on the half-second decisions:
+- **removal:** after a hold, transfer or survey, the time from the start of the automated audio to the first
+  decision that is not LIVE. It counts the hand-offs where the detector was LIVE in the 10 s before the human's last
+  word;
+- **wrongly LIVE:** seconds of LIVE during recorded speech, music or tones;
+- **human speech LIVE:** the share of human-speech time shown as LIVE;
+- **pick-up:** the time from a human's first word after automated audio to the first LIVE;
+- **drops:** LIVE taken away while the human is still there, and the live time lost until LIVE returns.
 
 ## Principles
 
@@ -56,8 +58,8 @@ counts as live.
 ### 1. Certain cues: music, tones, silence
 
 Hold music and signalling tones are easy to hear and never come from a rep, so hand rules catch them:
-- **music:** over the last second, steady sound, little speech, low spectral flatness and stable spectral peaks. Music
-  is tonal and line noise is flat, so flatness separates them;
+- **music:** steady sound, little speech, low spectral flatness and stable spectral peaks over the last second,
+  holding for more than a second. Music is tonal and line noise is flat, so flatness separates them;
 - **tones:** one or two pure spectral lines carrying at least 85% of the energy for 300 ms;
 - **silence:** 30 s with nobody speaking gives UNKNOWN.
 
@@ -101,10 +103,11 @@ The evidence for these choices:
   | 14 training calls → 37 calls | 0.990 / 0.987 | 76.6% / 61.3% |
   | development → confirmation | 0.995 / 0.993 | 91.1% / 88.2% |
   | confirmation → development | 0.997 / 0.997 | 88.8% / 85.8% |
-  | train without one payer → that payer | 0.992 / 0.991 | 90.8% / 88.3% |
+  | other payers' development and confirmation calls → that payer | 0.992 / 0.991 | 90.8% / 88.3% |
 
-- **It holds up on payers it never heard.** Training without a payer and testing on that payer lowers AUC from 0.990
-  to 0.968, and live windows voted LIVE from 74.6% to 68.7%.
+- **It holds up on payers it never heard.** Retrained on the 14 training calls without a payer, the classifier's AUC
+  on that payer's development and confirmation calls falls from 0.990 to 0.968, and live windows voted LIVE from 74.6%
+  to 68.7%.
 
 ### 4. Turning votes into a state
 
@@ -127,10 +130,10 @@ Two parts of earlier versions were removed because they changed no LIVE decision
 
 ### 6. Words or no words
 
-We also built a version that transcribes the call locally and has a language model read each payer utterance. Both
-were scored on the same 37 development and confirmation calls:
+We also built a version that transcribes the call locally and has a language model read each payer utterance. The
+research versions of both designs were scored on the same 37 development and confirmation calls:
 
-| | no words (shipped) | with words |
+| | no words (the shipped design) | with words |
 |---|---|---|
 | human speech shown LIVE | 95.0% | 94.5% |
 | removals within 1 s | 2 of 32 | 24 of 31 |
@@ -150,12 +153,13 @@ The production code in this repo was checked against the research detector:
 - **Same decisions:**
   - the state machine matches on all 109,257 decision ticks of the 37 calls;
   - the sound front end, the library and the classifier match exactly;
-  - end to end from audio, every remaining difference is explained in `TEST_LOG.md`.
-- **Real time:** a half-second block takes 103 ms at p95 on an Apple-silicon GPU, and 341 ms on CPU.
+  - end to end from audio, 99.84% of decisions are identical, and every difference is explained in `TEST_RESULTS.md`.
+- **Real time:** a half-second block takes 75 ms typically and 103 ms at p95 on an Apple-silicon GPU, and 260 ms
+  and 341 ms on CPU.
 - **Reproducible:**
   - models are pinned and sha256-checked, and a model card records every file;
   - the library and the classifier head rebuild byte for byte;
-  - 171 unit tests;
+  - 175 unit tests (3 of them use the downloaded models);
   - a fresh clone with freshly downloaded models gives the same decisions.
 
 ## The final test
@@ -167,13 +171,14 @@ the same method, and frozen before the decisions were opened.
 |---|---|---|
 | removals within 5 s | 31 of 31 (median 2.3 s) | 21 of 21 (median 2.4 s) |
 | human speech shown LIVE | 93.9% | 95.5% |
-| pick-up, median | 2.8 s | 2.2 s |
+| pick-up, median / worst | 2.8 / 281 s | 2.2 / 36.1 s |
 | wrongly LIVE | 382 s | 60.5 s |
 
 - **Removal held up on new calls:** every hold, transfer and survey was caught within 5 s.
-- **One call accounts for most of the difference.** A speech-recognition voice assistant was taken for a person for
-  7.5 minutes, which is 302 of the 382 wrongly-LIVE seconds. The other 24 calls look like the confirmation set: 95.2% of
-  human speech LIVE and 80.5 s wrongly LIVE.
+- **One call accounts for most of the difference.** A speech-recognition voice assistant was shown LIVE for 7.5
+  minutes, 301.5 s of them on its speech, out of the 382 wrongly-LIVE seconds. When the real rep came, LIVE took 281 s
+  to appear, and why is still open. The other 24 calls look like the confirmation set: 95.2% of human speech LIVE and
+  80.5 s wrongly LIVE.
 - **Most lost live time is silence:** reps who go quiet for 30 s or more during a lookup.
 
 ## What's next

@@ -1,22 +1,23 @@
 """The state machine: LIVE / AUTOMATED / UNKNOWN every 0.5 s from arrival-gated evidence.
 
-Port of the research detector's machine in its live setup (method sound_classifier = replay fused_b: the
-revoke_acoustic cues, the classifier grant with voice-library vote blocking, no grant probe, no words).
+Inputs are sound evidence only: frames, voice windows and classifier votes (no transcript).
 
 - Start UNKNOWN. Only classifier votes give LIVE ("grant:live_speech"): at least GRANT_VOTES unblocked LIVE votes with
-  t_pub in (t - GRANT_SPAN_S, t] whose audio ends (t_pub - 0.5 s) at or after the latest reset.
+  t_pub in (t - GRANT_SPAN_S, t] whose audio ends (t_pub - 0.5 s) at or after the latest reset. Only LIVE votes are
+  kept: AUTOMATED and UNKNOWN votes are counted (`votes`) but never change the state.
 - A LIVE vote is blocked when its audio [t_pub - 2.5, t_pub - 0.5] overlaps a processed window the library matched.
-- Cues: music and tone frames; a library match on two agreeing windows ("known_recording"); a voice change on two agreeing
-  windows; 30 s with neither party speaking ("silence"). Every cue resets the grant evidence. While LIVE any cue
-  revokes ("revoke:<cues>"): AUTOMATED for music / tone / known_recording, else UNKNOWN. While not LIVE, music / tone /
-  known_recording set
-  AUTOMATED ("auto:<cue>"). Otherwise the state holds ("hold"); a pause alone never drops LIVE.
+- Cues: music and tone frames; a library match on two agreeing windows ("known_recording"); a voice change on two
+  agreeing windows; 30 s with neither party speaking ("silence"). Voice change and silence are tested only while LIVE.
+  Every cue resets the grant evidence.
+- While LIVE, any cue revokes ("revoke:<cues>"): AUTOMATED for music / tone / known_recording, else UNKNOWN.
+- While not LIVE, music / tone / known_recording set AUTOMATED ("auto:<cue>"); any other cue only resets the grant
+  evidence and leaves the state unchanged ("reset:<cue>").
+- Otherwise the state holds ("hold"); a pause never drops LIVE unless it reaches the 30 s silence cue.
 - Visibility: at tick t only items with arrival_s <= t exist. Of those, frames and windows count once they end at or
-  before t - 0.2 s and votes once t_pub <= t (the research's own latency rules). `binding` counts arrived items those
-  rules still hold back.
+  before t - 0.2 s and votes once t_pub <= t. `binding` counts arrived items these latency rules still hold back.
 
 Reason strings name the cause: "live_speech" is the speech-sound classifier, "known_recording" a voice-library
-match. The research called these "codex" and "bank" (parity/naming.py maps between the two).
+match.
 """
 from __future__ import annotations
 
@@ -43,7 +44,7 @@ PAIR_MAX_GAP_S = 1.0               # two windows agree when their starts are <= 
 LIBRARY_MAX_DISTANCE = 0.5         # agreeing pair's mean distance to a library voice -> "known_recording"
 VOICE_CHANGE_DISTANCE = 0.65       # cosine distance from the tracked voice -> voice change
 QUIET_LEVEL_MARGIN_DB = 10.0       # windows this far below the tracked level skip the voice test
-LEVEL_JUMP_DB = 10.0               # a level jump keeps a window out of the tracker (not a cue in this setup)
+LEVEL_JUMP_DB = 10.0               # a level jump keeps a window out of the tracker (not a cue)
 TRACK_WINDOWS = 20
 SILENCE_TIMEOUT_S = 30.0
 

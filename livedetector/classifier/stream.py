@@ -1,13 +1,9 @@
 """Block-by-block speech-sound classifier: one Vote per 0.5 s endpoint.
 
-Endpoint schedule (research run_wholecall.whole_call_window -> pipeline.schedule with the whole call as window): an
-endpoint at the end of every complete 0.5 s block; a trailing partial block has none. The vote for endpoint e is
-published at t_pub = e + 0.5 (the research consumer looked at e + 0.35 and rows were exported on the next 0.5 s
-grid point). Before any audio there is one startup row at t_pub = 0.5: UNKNOWN.
+Endpoints: one at the end of every complete 0.5 s block; a trailing partial block has none. The vote for endpoint e
+is published at t_pub = e + 0.5, the next tick. Before any audio there is one startup vote at t_pub = 0.5: UNKNOWN.
 
-Dropped from the research path: the AMD-specialised encoder and VAP (their probabilities were replaced), the prompt
-catalogs (off in live), and the simulated service-time consumer. Every vote here is stamped arrival_s = t_pub; the
-engine measures real compute latency.
+Every vote is stamped arrival_s = t_pub (no simulated compute delay); the engine measures real compute latency.
 """
 from __future__ import annotations
 
@@ -26,7 +22,7 @@ from .timing import TIMING_WINDOW_SAMPLES, timing_features
 REMOTE_WINDOW_SAMPLES = 2 * SAMPLE_RATE      # the encoder, eligibility and fresh-speech gates look at the last 2 s
 PUBLICATION_DELAY_S = TICK_S                 # t_pub = endpoint + 0.5 s
 STARTUP_T_PUB = TICK_S
-NO_EVIDENCE_PROBABILITY = .5                 # the research's probability on a row with no computed endpoint
+NO_EVIDENCE_PROBABILITY = .5                 # probability on the startup vote, which has no audio behind it
 
 
 class StreamOrderError(RuntimeError):
@@ -84,7 +80,7 @@ class ClassifierStream:
         self.ended = False
 
     def startup_vote(self) -> Vote:
-        """The row at t_pub 0.5, scheduled before any audio exists: UNKNOWN."""
+        """The vote at t_pub 0.5, made before any audio exists: UNKNOWN."""
         return Vote(arrival_s=STARTUP_T_PUB, t_pub=STARTUP_T_PUB, state="UNKNOWN",
                     probability=NO_EVIDENCE_PROBABILITY)
 

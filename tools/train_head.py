@@ -3,9 +3,10 @@ max_iter=2000, random_state=0) on 788 numbers per endpoint (768 sound + 20 timin
 
   uv run python tools/train_head.py --features A.npz B.npz ... --targets targets.json --out head.json
 
-Each features file is one call (<call>.npz) with `embedding` (n, 768) float32 and `duplex12` (n, 20) float32; rows
-are used in file order, files in the order given. `targets.json` is a list of {"call": ..., "target": 0 | 1}, one per
-row, in the same order (1 = live speech, 0 = recorded / automated). The thresholds are not refit here.
+Each features file is one call (<call>.npz) with `embedding` (n, 768) float32 and the timing numbers under the key
+`duplex12` (n, 20) float32; rows are used in file order, files in the order given. `targets.json` is a list of
+{"call": ..., "target": 0 | 1}, one per row, in the same order (1 = live speech, 0 = recorded / automated). The
+thresholds are not refit here.
 """
 from __future__ import annotations
 
@@ -29,7 +30,7 @@ class TrainingDataError(ValueError):
 
 
 def call_features(path: Path) -> np.ndarray:
-    """(n, 788) float32: embedding then timing, as the research's train_fuse.feature_matrix(..., "audio12")."""
+    """(n, 788) float32: the 768 sound numbers, then the 20 timing numbers (the order the head expects)."""
     with np.load(path, allow_pickle=False) as data:
         missing = {"embedding", "duplex12"} - set(data.files)
         if missing:

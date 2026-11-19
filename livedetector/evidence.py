@@ -39,7 +39,7 @@ class Window:
 
 @dataclass(frozen=True)
 class Vote:
-    """One speech-sound classifier row, published at t_pub for the audio [t_pub - 2.5, t_pub - 0.5]."""
+    """One speech-sound classifier vote, published at t_pub for the audio [t_pub - 2.5, t_pub - 0.5]."""
     arrival_s: float
     t_pub: float
     state: str                    # LIVE / AUTOMATED / UNKNOWN; only LIVE votes can grant

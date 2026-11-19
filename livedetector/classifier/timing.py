@@ -1,7 +1,6 @@
 """The 20 timing numbers: who was active, overlapping or silent over the last 2 / 6 / 12 s of both channels.
 
-Port of research outputs/novel-embedding/experiment.py `activity_features` ("duplex12"); same operations in the
-same order, so the values are bit-identical.
+From 50 ms activity frames: 12 share numbers, 6 turn numbers and 2 recency numbers.
 """
 from __future__ import annotations
 

@@ -1,8 +1,7 @@
 """The trained head (standardise -> logistic regression on 788 numbers), its two thresholds, and the row rule.
 
-Head scoring is research outputs/vap-fusion/train_fuse.py `score`. The row rule is what research
-outputs/fresh-development-eval/pipeline.py `reconstruct` + the lifted fusion body of outputs/vap-fusion/predict.py
-give for method audio12 with the prompt catalogs off, every dependency on time and no prompt match:
+The head standardises the 768 sound + 20 timing numbers and applies the logistic regression (logit clipped to
++-50). The row rule turns one endpoint's probability and gates into its vote state:
 
   eligible and speech now and p >= high  -> LIVE
   eligible and p <= low                  -> AUTOMATED   (no speech-now requirement)

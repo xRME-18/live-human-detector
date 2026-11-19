@@ -32,9 +32,12 @@ The recorded-voice library only knows recorded IVR voices from BCBS (BlueCard, A
 Humana, Tricare and Navitas. For other payers the library stays silent; the speech-sound classifier and the music,
 tone, silence and voice-change rules still work.
 
-Measured on an Apple-silicon Mac (mps, 2026-11-19): a 0.5 s block takes about 90 ms (p90 about 120 ms). Lag stayed
-flat: median 0.09 s and max 0.26 s at 1x (45 s of call), median 0.09 s and max 0.33 s at 4x (241 s of call). At 4x a
-block has only 125 ms, so a busy machine can fall behind; the page then shows the lag growing.
+Measured on an Apple-silicon Mac (mps): a 0.5 s block takes about 75 ms (103 ms at p95). On the page the lag stayed
+flat, about 0.09 s typical and 0.33 s at worst, at 1x and 4x. At 4x a block has only 125 ms, so a busy machine can
+fall behind; the page then shows the lag growing.
+
+Not checked yet: playback in Safari, uploading by drag and drop or the file chooser (uploads were tested through the
+API), and stereo playback on headphones.
 
 JSON API (errors are `{"error": message}` with a 4xx or 5xx status):
 

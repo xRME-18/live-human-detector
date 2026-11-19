@@ -741,6 +741,11 @@ def main(argv: list[str] | None = None) -> int:
     except CatalogError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
+    from livedetector.config import missing_models_message
+    problem = missing_models_message()
+    if problem:
+        print(f"error: {problem}", file=sys.stderr)
+        return 2
     from livedetector.config import DEVICE
     from livedetector.engine import Detector
     logger.info("loading the detector on %s", DEVICE)

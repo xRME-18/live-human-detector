@@ -1,6 +1,6 @@
 """Recorded-voice library: voices heard in at least two calls (IVR prompts, recorded announcements).
 
-Build (research wholecall_confirm_v1/detector/bank.py with code_acoustic/voices.py):
+Build (tools/build_library.py):
 1. per call, cluster the remote 1.5 s windows into voices (average-link cosine, threshold 0.65), smooth short
    sandwiched runs; a voice with >= 6 windows is "major";
 2. every major voice keeps up to 60 evenly spaced sample windows; voice-to-voice distance = 1 - mean cosine over

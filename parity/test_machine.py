@@ -1,4 +1,4 @@
-"""Parity 1 (PLAN.md): livedetector.machine on the research replay's stored inputs equals the no-probe reference
+"""Parity: livedetector.machine on the research replay's stored inputs equals the no-probe reference
 (work/reference_noprobe_20261119/decisions/<split>/<call>.csv) on every tick of all 37 calls.
 
 Inputs are built as work/reference_noprobe_20261119/make_reference.py built them: ph_detector.Replay(split).inputs()

@@ -1,11 +1,7 @@
 """The two remote-channel gates that decide whether a classifier probability may become a vote.
 
-- eligibility: enough non-tone sound in the last 2 s (research task-2/halfsecond_baseline.py `features`, only the
-  part that sets `eligible`). Without it the row is UNKNOWN whatever the probability.
-- fresh speech: Silero VAD v6 says speech in >= 30% of the last 0.5 s (research outputs/fresh-speech-gate/extract.py
-  `Extractor.silero`). Without it the row cannot be LIVE.
-
-Both are bit-identical ports: same operations in the same order on the same dtypes.
+- eligibility: enough non-tone sound in the last 2 s. Without it the vote is UNKNOWN whatever the probability.
+- fresh speech: Silero VAD v6 says speech in >= 30% of the last 0.5 s. Without it the vote cannot be LIVE.
 """
 from __future__ import annotations
 
@@ -46,7 +42,7 @@ def energy_support(remote: np.ndarray) -> float:
 
 
 def is_eligible(remote_2s: np.ndarray) -> bool:
-    """The research's `eligible`: non-tone active support >= 0.3 over the (zero-padded) last 2 s."""
+    """Eligible: non-tone active support >= 0.3 over the (zero-padded) last 2 s."""
     return energy_support(remote_2s) >= MIN_SUPPORT
 
 

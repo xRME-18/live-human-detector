@@ -1,8 +1,7 @@
 """Raw 0.1 s frame measures, computed as the audio arrives and equal to the whole-file pass.
 
 Each push computes the frames whose inputs are complete, on a slice of the received audio with two frames of left
-context and enough look-ahead that every kept value equals the whole-call value (the research live front end,
-detector_demo/live/acoustic_stream.py):
+context and enough look-ahead that every kept value equals the whole-call value:
 - a frame waits for the audio 856 samples past its end (STFT window of its last neighbour for the stable-peak test,
   the +-150 ms tone segment, the DTMF window) and for Silero's last 32 ms chunk of the frame;
 - a 10 ms redaction sub-frame is final once the next sub-frame has arrived (one-sub-frame dilation);
@@ -11,7 +10,7 @@ detector_demo/live/acoustic_stream.py):
 Memory: audio, cleaned audio, redaction flags and Silero chunks are released once no computation can read them
 again (release()); the bound is a few seconds of audio for any call length. The per-frame measures the window gate
 reads (GATE_KEYS, tone lines, remote DTMF; 35 bytes per 0.1 s frame) are kept for the whole call, because the
-research window rule re-reads the whole frame prefix (window_gate.py).
+window gate re-reads the whole frame prefix (window_gate.py).
 """
 from __future__ import annotations
 

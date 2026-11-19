@@ -17,8 +17,8 @@ EPS = 1e-6                    # time comparison tolerance
 STATES = ("LIVE", "AUTOMATED", "UNKNOWN")
 
 TORCH_DEVICES = ("cpu", "mps")
-# Where Whisper-tiny and ECAPA run. "mps" (Apple silicon) reproduces the research embeddings bit for bit; "cpu"
-# agrees to cosine >= 0.9999998. Set LHD_DEVICE=mps on a Mac.
+# Where Whisper-tiny and ECAPA run. "mps" (Apple silicon) reproduces the reference embeddings the head and library
+# were built from bit for bit; "cpu" agrees to cosine >= 0.9999998. Set LHD_DEVICE=mps on a Mac.
 DEVICE = os.environ.get("LHD_DEVICE", "cpu")
 if DEVICE not in TORCH_DEVICES:
     raise ValueError(f"LHD_DEVICE={DEVICE!r}; expected one of {TORCH_DEVICES}")
@@ -32,3 +32,20 @@ ECAPA_DIR = MODELS_DIR / "ecapa-voxceleb"            # speechbrain/spkrec-ecapa-
 # a different export from the silero-vad package's model (used by the sound front end); on real audio their outputs
 # differ by up to 0.97, so the gate must use exactly this file.
 SILERO_GATE_PATH = MODELS_DIR / "silero-vad-v6-faster-whisper" / "silero_vad_v6.onnx"
+WHISPER_FILES = ("config.json", "preprocessor_config.json", "model.safetensors")
+ECAPA_FILES = ("hyperparams.yaml", "embedding_model.ckpt")
+FETCH_MODELS_HINT = "run `uv run python tools/fetch_models.py` first, or set LHD_MODELS_DIR to the models folder"
+
+
+def model_files() -> list[Path]:
+    """Every pretrained file the detector loads (tools/fetch_models.py downloads them)."""
+    return [WHISPER_DIR / name for name in WHISPER_FILES] + [ECAPA_DIR / name for name in ECAPA_FILES] + \
+        [SILERO_GATE_PATH]
+
+
+def missing_models_message() -> str | None:
+    """None when every model file is present; otherwise one line naming what is missing and how to get it."""
+    missing = [path for path in model_files() if not path.is_file()]
+    if not missing:
+        return None
+    return f"{len(missing)} model file(s) missing under {MODELS_DIR} (first: {missing[0]}); {FETCH_MODELS_HINT}"

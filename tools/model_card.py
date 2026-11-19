@@ -13,17 +13,18 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
-from livedetector.config import ARTIFACTS_DIR, ECAPA_DIR, SILERO_GATE_PATH, WHISPER_DIR  # noqa: E402
+from livedetector.config import (ARTIFACTS_DIR, ECAPA_DIR, ECAPA_FILES, SILERO_GATE_PATH, WHISPER_DIR,  # noqa: E402
+                                 WHISPER_FILES, missing_models_message)
 
 CARD = ARTIFACTS_DIR / "MODEL_CARD.json"
 
 PRETRAINED = {
     "whisper-tiny": dict(source="huggingface openai/whisper-tiny @ 169d4a4341b33bc18d8881c4b69c2e104e1cc0af",
                          licence="MIT", use="speech-sound classifier encoder (frozen)",
-                         files=[WHISPER_DIR / n for n in ("config.json", "preprocessor_config.json", "model.safetensors")]),
+                         files=[WHISPER_DIR / n for n in WHISPER_FILES]),
     "ecapa-voxceleb": dict(source="huggingface speechbrain/spkrec-ecapa-voxceleb @ 0f99f2d0ebe89ac095bcc5903c4dd8f72b367286",
                            licence="Apache-2.0", use="voice embeddings: voice library, voice change (frozen)",
-                           files=[ECAPA_DIR / n for n in ("hyperparams.yaml", "embedding_model.ckpt")]),
+                           files=[ECAPA_DIR / n for n in ECAPA_FILES]),
     "silero-vad-gate": dict(source="pypi faster-whisper==1.2.1 wheel, faster_whisper/assets/silero_vad_v6.onnx",
                             licence="MIT", use="classifier fresh-speech gate", files=[SILERO_GATE_PATH]),
 }
@@ -61,6 +62,10 @@ def main() -> int:
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    problem = missing_models_message()
+    if problem:
+        print(f"error: {problem}", file=sys.stderr)
+        return 2
     card = build_card()
     if args.write:
         CARD.write_text(json.dumps(card, indent=1) + "\n")

@@ -1,7 +1,7 @@
 """Steady tones on the remote channel: per-frame spectral-line verification and tone classification.
 
-Ported unchanged from the research front end (code_acoustic/regions.py) and the causal tone rule's line test
-(wholecall_confirm_v1/detector/causal.py).
+raw_frames.py verifies each frame's lines; the frame tone rule (frame_rules.py) uses the line test
+`is_call_progress_line`; the window gate (window_gate.py) uses the classified `tone_events`.
 """
 from __future__ import annotations
 

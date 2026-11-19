@@ -5,7 +5,7 @@
     for block in audio.blocks(call_audio):          # 0.5 s blocks, as they arrive
         for decision in session.push(block):
             ...                                     # LIVE / AUTOMATED / UNKNOWN for tick decision.t
-    session.finish()
+    session.finish(end_s)                           # end_s: when the call ended (call seconds)
 
 After the block ending at time t has been pushed, the decision for tick t is final: every piece of evidence the
 machine may use at t has arrival_s <= t, and evidence only arrives from blocks that have ended.
