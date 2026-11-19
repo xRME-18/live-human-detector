@@ -27,7 +27,7 @@ split by call, so no call is in two sets:
 
 | set | calls | used for |
 |---|---|---|
-| training calls | 50 | training the classifier (14 calls, 408 windows) and setting its thresholds (6), comparing encoders, building the voice library. Never scored |
+| training calls | 50 | training the classifier (14 calls, 408 windows) and setting its thresholds (6), comparing encoders (12 test calls), building the voice library. Never used to score the detector |
 | development | 12 | developing the rules and thresholds |
 | confirmation | 25 | confirming each design choice |
 | sealed | 25 | one final test, untouched until then |
