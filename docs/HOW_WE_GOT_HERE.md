@@ -27,7 +27,7 @@ split by call, so no call is in two sets:
 
 | set | calls | used for |
 |---|---|---|
-| older calls | 50 | training the classifier (14 calls, 408 windows), comparing encoders, building the voice library |
+| training calls | 50 | training the classifier (14 calls, 408 windows) and setting its thresholds (6), comparing encoders, building the voice library. Never scored |
 | development | 12 | developing the rules and thresholds |
 | confirmation | 25 | confirming each design choice |
 | sealed | 25 | one final test, untouched until then |
@@ -98,7 +98,7 @@ The evidence for these choices:
 
   | split | AUC with / without timing | live windows voted LIVE, with / without |
   |---|---|---|
-  | 14 older calls → 37 calls | 0.990 / 0.987 | 76.6% / 61.3% |
+  | 14 training calls → 37 calls | 0.990 / 0.987 | 76.6% / 61.3% |
   | development → confirmation | 0.995 / 0.993 | 91.1% / 88.2% |
   | confirmation → development | 0.997 / 0.997 | 88.8% / 85.8% |
   | train without one payer → that payer | 0.992 / 0.991 | 90.8% / 88.3% |
