@@ -223,6 +223,12 @@ def test_example_catalog_starts_with_uploads_only():
     server.check_catalog_audio(calls)
 
 
+def test_server_refuses_a_missing_catalog_with_a_message(tmp_path, capsys):
+    assert server.main(["--catalog", str(tmp_path / "missing.json")]) == 2
+    error = capsys.readouterr().err
+    assert "not found" in error and "web/catalog.example.json" in error and "Traceback" not in error
+
+
 def test_catalog_problems_are_explicit(tmp_path, calls_dir):
     with pytest.raises(server.CatalogError, match="not found"):
         server.load_catalog(tmp_path / "missing.json")

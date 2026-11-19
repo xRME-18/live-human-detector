@@ -211,3 +211,21 @@ Input checks, changed in this pass:
 One run of tag `sealed-eval-v1` on the 25 sealed reserve calls; results and method in `docs/SEALED_EVAL.md`
 (per-call numbers in the research folder, `work/sealed_eval_20261119/RESULTS.md`). Removal 31/31 within 5 s (median
 2.3 s); human speech LIVE 0.939; wrongly LIVE 382 s, 302 s of it on one voice-assistant call.
+
+## 2026-11-19: recipient test (fresh clone, models downloaded)
+
+A clone of commit `c69f3c2` in an empty temporary folder, with no local models and an empty Hugging Face cache
+(`HF_HOME` set to a new folder), run as someone receiving the repo would:
+
+| step | result |
+|---|---|
+| `uv sync` (online) | ok |
+| `uv run python tools/fetch_models.py` | first real run: 6 files fetched in 40 s (Whisper-tiny 3 files, ECAPA 2, Silero gate 1 from the faster-whisper 1.2.1 wheel), every sha256 matched |
+| `tools/model_card.py --check` on the downloaded models | matches |
+| `pytest tests` | 170 passed |
+| `python -m livedetector` on conf 6a15bc7f (MPS, downloaded models only) | 1,277 decisions, **identical** to the end-to-end run. The two ECAPA files fetched are enough; the research copy's extra files (classifier, label encoder, normaliser) are not needed |
+| `web/server.py --catalog web/catalog.example.json` | page served; no test calls, the six library payers listed; a 20 s μ-law upload accepted |
+| `web/server.py` with no catalog | refused with a clear message. Before, this was a traceback; now it prints `error: …` and exits 2, and `tests/test_web.py` covers it (171 unit tests) |
+
+Before this, the web page could not start on a fresh clone (it needed the local `calls/catalog.json`), and
+`fetch_models.py` had never been run: the earlier fresh-clone test pointed `LHD_MODELS_DIR` at local copies.

@@ -24,6 +24,7 @@ import os
 import re
 import secrets
 import socketserver
+import sys
 import threading
 import time
 from dataclasses import dataclass
@@ -729,13 +730,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def main(argv: list[str] | None = None) -> None:
+def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     args = parse_args(argv)
     os.environ.setdefault("HF_HUB_OFFLINE", "1")          # the page never downloads models
     os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
-    test_calls, library_payers = load_catalog(args.catalog)
-    check_catalog_audio(test_calls)
+    try:
+        test_calls, library_payers = load_catalog(args.catalog)
+        check_catalog_audio(test_calls)
+    except CatalogError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
     from livedetector.config import DEVICE
     from livedetector.engine import Detector
     logger.info("loading the detector on %s", DEVICE)
@@ -752,7 +757,8 @@ def main(argv: list[str] | None = None) -> None:
     finally:
         server.sessions.stop_current("the server is shutting down")
         server.server_close()
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
