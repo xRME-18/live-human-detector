@@ -77,6 +77,7 @@ class ClassifierStream:
         self.classifier = classifier
         self.history = np.empty((0, 2), np.float32)      # last <= 12 s, both channels
         self.next_sample = 0
+        self.last_endpoint_s: float | None = None
         self.ended = False
 
     def startup_vote(self) -> Vote:
@@ -90,13 +91,25 @@ class ClassifierStream:
         return [] if evidence is None else [evidence.vote]
 
     def evaluate(self, block: Block) -> EndpointEvidence | None:
+        """`advance`, then the evidence at the endpoint the block completes (None for a final partial block)."""
+        return None if self.advance(block) is None else self.evidence_now()
+
+    def advance(self, block: Block) -> float | None:
+        """Take the next block into the history without computing anything; the endpoint it completes, or None for
+        a final partial block. Training uses this to compute evidence only at the endpoints it needs."""
         self._accept(block)
         if len(block.samples) < BLOCK_SAMPLES:
             self.ended = True
             return None
         self.history = np.concatenate([self.history, block.samples])[-TIMING_WINDOW_SAMPLES:]
-        endpoint_s = self.next_sample / SAMPLE_RATE
-        return self._endpoint(endpoint_s)
+        self.last_endpoint_s = self.next_sample / SAMPLE_RATE
+        return self.last_endpoint_s
+
+    def evidence_now(self) -> EndpointEvidence:
+        """The evidence at the endpoint the last full block completed."""
+        if self.last_endpoint_s is None:
+            raise StreamOrderError("no full block yet: nothing to evaluate")
+        return self._endpoint(self.last_endpoint_s)
 
     def _accept(self, block: Block) -> None:
         if self.ended:

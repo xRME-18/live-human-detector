@@ -1,5 +1,6 @@
-"""Refit the classifier head with the frozen recipe: StandardScaler + LogisticRegression(C=0.01, class_weight="balanced",
-max_iter=2000, random_state=0) on 788 numbers per endpoint (768 sound + 20 timing).
+"""Refit the classifier head from saved per-window feature files, with the recipe in livedetector/training.py
+(StandardScaler + LogisticRegression(C=0.01, class_weight="balanced", max_iter=2000, random_state=0) on 788 numbers
+per endpoint: 768 sound + 20 timing). To train from recordings and labels instead, use tools/train_classifier.py.
 
   uv run python tools/train_head.py --features A.npz B.npz ... --targets targets.json --out head.json
 
@@ -19,10 +20,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from livedetector.classifier.head import FEATURE_DIM, Head  # noqa: E402
-
-C = 0.01
-MAX_ITER = 2000
-SEED = 0
+from livedetector.training import fit_head  # noqa: E402
 
 
 class TrainingDataError(ValueError):
@@ -59,19 +57,6 @@ def training_targets(path: Path, calls: list[str]) -> np.ndarray:
     if not set(np.unique(targets)) <= {0, 1} or len(np.unique(targets)) != 2:
         raise TrainingDataError(f"{path}: targets must contain both 0 and 1 and nothing else")
     return targets
-
-
-def fit_head(features: np.ndarray, targets: np.ndarray) -> Head:
-    from sklearn.linear_model import LogisticRegression
-    from sklearn.pipeline import make_pipeline
-    from sklearn.preprocessing import StandardScaler
-    model = make_pipeline(StandardScaler(), LogisticRegression(
-        C=C, class_weight="balanced", max_iter=MAX_ITER, random_state=SEED)).fit(features, targets)
-    scaler, classifier = model.steps[0][1], model.steps[1][1]
-    if classifier.n_iter_[0] >= MAX_ITER:
-        raise RuntimeError(f"logistic regression did not converge in {MAX_ITER} iterations")
-    return Head.from_dict(dict(mean=scaler.mean_.tolist(), scale=scaler.scale_.tolist(),
-                               coef=classifier.coef_[0].tolist(), intercept=float(classifier.intercept_[0])))
 
 
 def train(feature_paths: list[Path], targets_path: Path) -> Head:

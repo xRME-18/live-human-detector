@@ -1,0 +1,8 @@
+[
+ {"call_id": "ivr-then-human", "path": "../calls/ivr-then-human.wav", "role": "train"},
+ {"call_id": "voice-bot-then-rep", "path": "../calls/voice-bot-then-rep.wav", "role": "train"},
+ {"call_id": "hold-with-music", "path": "../calls/hold-with-music.wav", "role": "train"},
+ {"call_id": "music-under-talking-rep", "path": "../calls/music-under-talking-rep.wav", "role": "train"},
+ {"call_id": "transfer", "path": "../calls/transfer.wav", "role": "calibrate"},
+ {"call_id": "post-call-survey", "path": "../calls/post-call-survey.wav", "role": "calibrate"}
+]

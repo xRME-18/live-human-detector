@@ -9,3 +9,5 @@ uploads/
 !demo/calls/*.wav
 .DS_Store
 local/
+/my-classifier/
+/transcripts/

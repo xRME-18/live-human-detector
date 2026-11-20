@@ -31,12 +31,21 @@ classifier. The CLI takes any of them too, for example `uv run python -m livedet
 
 `LHD_DEVICE` is `cpu` (default) or `mps` (Apple silicon). Both give the same decisions on the test calls.
 
+To retrain the classifier on your own labelled calls, see `docs/TRAINING.md`. A small worked example on the demo
+calls runs in about a minute:
+
+```bash
+uv run python tools/train_classifier.py --manifest demo/training/calls.json --labels demo/training/labels.csv --out my-classifier
+```
+
 What runs with what:
 
 | | needs |
 |---|---|
 | `uv run pytest tests` | nothing; 3 of the tests also use the downloaded models |
 | the CLI, the web page, `tools/realtime_check.py`, `tools/build_library.py from-wavs` | the models (`tools/fetch_models.py`); the demo calls or your own |
+| `tools/train_classifier.py` | the models; your calls and labels, or the example in `demo/training/` |
+| `tools/transcribe.py` (optional, for labelling) | `uv run --group labelling` (faster-whisper; downloads small.en on first use) |
 | `tools/build_library.py from-caches`, `tools/train_head.py` | saved voice-window caches or per-window feature files from earlier runs, which are not included |
 
 ## Input
@@ -110,21 +119,22 @@ uses arrived at or before t.
 
 | path | |
 |---|---|
-| `livedetector/` | `audio`, `sound/` (front end), `library`, `classifier/`, `machine` (state machine), `engine`, `__main__` (CLI) |
+| `livedetector/` | `audio`, `sound/` (front end), `library`, `classifier/`, `machine` (state machine), `engine`, `__main__` (CLI), `training` and `labelling` (retraining the classifier) |
 | `artifacts/` | `classifier_head.json`, `classifier_thresholds.json`, `library.npz` (+ `.json`), `MODEL_CARD.json` (sha256 of every model and artifact; `tools/model_card.py --check`) |
-| `tools/` | `fetch_models.py`, `build_library.py`, `train_head.py`, `model_card.py`, `realtime_check.py` |
+| `tools/` | `fetch_models.py`, `build_library.py`, `train_classifier.py`, `transcribe.py`, `labels_from_transcript.py`, `train_head.py`, `model_card.py`, `realtime_check.py` |
 | `web/` | the local web page (see `web/README.md`) |
-| `demo/` | six demo calls (`calls/`) and the catalog that lists them for the web page |
+| `demo/` | six demo calls (`calls/`), the catalog that lists them for the web page, and `training/`: their labels and a call list for the training example |
 | `tests/` | unit tests, no private data: `uv run pytest tests` |
-| `docs/` | `HOW_WE_GOT_HERE.md` (how the design was reached), `TEST_RESULTS.md` (what was tested before the freeze), `SEALED_EVAL.md` (the final test) |
+| `docs/` | `HOW_WE_GOT_HERE.md` (how the design was reached), `TEST_RESULTS.md` (what was tested), `SEALED_EVAL.md` (the final test), `TRAINING.md` and `READER_BRIEF.md` (retraining on your own calls) |
 
-The only call audio included is the six demo calls in `demo/`; labels and transcripts are not included.
+The only call audio included is the six demo calls in `demo/`. Their labels (time spans only) are in
+`demo/training/labels.csv`; no other labels and no transcripts are included.
 `demo/catalog.json` lists them for the web page. To list other calls, write a catalog like it (see `web/README.md`);
 `web/catalog.example.json` starts the page with uploads only.
 
 ## Results
 
-- **Tests** (`docs/TEST_RESULTS.md`): 177 unit tests pass, it keeps up in real time on GPU and CPU, the library
+- **Tests** (`docs/TEST_RESULTS.md`): 226 unit tests pass, it keeps up in real time on GPU and CPU, the library
   and classifier rebuild byte for byte, and a fresh clone with freshly downloaded models gives the same decisions.
 - **Sealed evaluation** (`docs/SEALED_EVAL.md`): one run on 25 calls nothing had touched (11 h), with the code
   frozen at tag `sealed-eval-v1`:

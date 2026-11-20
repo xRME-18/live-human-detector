@@ -29,6 +29,10 @@ packages = ["livedetector"]
 dev = [
     "pytest==9.2.0",
 ]
+# Only for tools/transcribe.py (transcript-assisted labelling): uv run --group labelling ...
+labelling = [
+    "faster-whisper==1.2.1",
+]
 
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"
