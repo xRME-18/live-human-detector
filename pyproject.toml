@@ -3,6 +3,7 @@ name = "live-human-detector"
 version = "0.1.0"
 description = "Causal live-human vs automated-audio detector for outbound calls: sound cues, a recorded-voice library and a Whisper-tiny classifier. No transcription, no LLM."
 readme = "README.md"
+authors = [{ name = "Rohit Jain" }]
 license = "MIT"
 license-files = ["LICENSE"]
 keywords = ["telephony", "voice-agent", "ivr", "answering-machine-detection", "voice-activity-detection", "whisper"]
