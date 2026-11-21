@@ -149,7 +149,7 @@ catches every removal within 5 s. The words layer is the upgrade path where sub-
 
 ## The final test
 
-The code was frozen at tag `sealed-eval-v1` and run once on the 25 sealed calls (11 hours). The labels were made with
+The code was frozen and run once on the 25 sealed calls (11 hours). The labels were made with
 the same method, and frozen before the decisions were opened.
 
 | | sealed, 25 new calls | confirmation, 25 calls |

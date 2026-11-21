@@ -25,7 +25,7 @@ What the page does:
 - **Current state** in large type with a plain-English reason, a **timeline** coloured by state with a playhead, a
   **log** of state changes, the **processing lag** (how long after a half second of audio has played its decision is
   ready) and a **summary** at the end (time share per state, first LIVE, state changes, max lag).
-- **Upload** a call: 8 kHz, 2-channel WAV (μ-law or PCM). Channel 1 = the payer / remote party, channel 2 = our agent.
+- **Upload** a call: 8 kHz, 2-channel WAV (μ-law or PCM). Channel 1 = the payer / remote party, channel 2 = your agent.
   A file in another format is refused with the exact problem.
 
 The recorded-voice library only knows recorded IVR voices from BCBS (BlueCard, Anthem), UnitedHealthcare, Aetna,

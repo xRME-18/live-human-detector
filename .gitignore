@@ -11,3 +11,5 @@ uploads/
 local/
 /my-classifier/
 /transcripts/
+/my-library/
+/realtime.json

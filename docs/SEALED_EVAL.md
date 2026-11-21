@@ -5,8 +5,8 @@ rule, no threshold, and no decision was made on them before this run.
 
 ## What ran
 
-- **Code:** tag `sealed-eval-v1` (commit `0e35760`), frozen after the tests in `TEST_RESULTS.md`.
-  `artifacts/MODEL_CARD.json` has sha256 `364d23a3…`.
+- **Code:** frozen after the tests in `TEST_RESULTS.md`, before the run. The detection logic, models and artifacts
+  have not changed since: `artifacts/MODEL_CARD.json` still has sha256 `364d23a3…`.
 - **Setup:** MPS, the shipped library (98 voices), every call streamed through `engine.run_file` in 0.5 s blocks.
 - **Calls:** the 25 calls held back when the calls were first split, 11.1 hours, US payers. They overlap the library's
   payers (BCBS, UHC, Aetna, Humana, Tricare) and include some it does not know (CareFirst, Clover, Centerwell, Prime).

@@ -33,7 +33,7 @@ and are skipped without them.
   by about 1.3 MB per hour of call.
 - **CPU:** a call needs about half a CPU core, so one core keeps up with about one call. On MPS a block takes about a
   fifth of its half second.
-- **After the freeze:** the sealed test ran on tag `sealed-eval-v1`. Since then the detection logic, models and
+- **After the freeze:** the sealed test ran on the frozen code. Since then the detection logic, models and
   artifacts are unchanged (`artifacts/MODEL_CARD.json` matches). What changed: start-up checks in the CLI and web
   server (a missing catalog or missing models), relative paths in the web page's call list, the demo calls, comments
   and docs. Then the training and labelling tools (`livedetector/training.py`, `livedetector/labelling.py`,
